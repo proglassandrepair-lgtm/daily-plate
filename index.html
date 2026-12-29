@@ -78,7 +78,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weig
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:end;padding:7px 4px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:start}
 @media(min-width:860px){.hero{grid-template-columns:6fr 5fr}.two{grid-template-columns:5fr 6fr}.cols{grid-template-columns:1fr 1fr;gap:72px}}
 @media(max-width:560px){.withday{padding-top:136px}header .row.sp{justify-content:center}.mac{grid-template-columns:128px minmax(0,1fr);gap:20px}.pie span{font-size:13px}.n4{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{padding-inline:14px}.big{font-size:42px}}
-.food>span{min-width:0;overflow-wrap:anywhere}.item .plain{padding-inline:6px}.item [id^=n-]{min-width:0;flex:1}
+.food>span{min-width:0;overflow-wrap:anywhere}.item .plain{padding-inline:6px}.lp{display:flex;gap:10px;align-items:end;margin-top:10px}.lp img{width:46px;height:46px;object-fit:cover;border-radius:12px;flex:none}.lp label{flex:1;min-width:0}.item [id^=n-]{min-width:0;flex:1}
 #fab{bottom:calc(18px + env(safe-area-inset-bottom))!important}
 .addhome{background:var(--ink);color:var(--bg);border-radius:22px;padding:16px 18px;margin-bottom:22px}.keep{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}.keep label.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:23px;cursor:pointer;font-weight:600}.keep label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 </style></head><body>
@@ -176,7 +176,7 @@ function find(s){const a=amount(s);if(!a.food)return null;const R=search(a.food)
   return make(R[0].f,a,R[0].g,R[0].guess,R.map(r=>({i:r.f.i,g:r.g,name:r.f.name})))}
 const pick=(ask,alts,i)=>{const x=alts.find(a=>a.i===i);return make(DB[i],ask,x?.g,false,alts)};
 const COOK=/^(grilled|baked|fried|boiled|roasted|raw|cooked|steamed|scrambled|skinless|boneless|plain|chopped|sliced|diced|no salt|unsweetened|nonfat|low ?fat|whole|dry|canned|drained)(\W+(and )?(grilled|baked|skinless|boneless|chopped|sliced|diced|drained))*$/i;
-function split(t){t=halves(t);const N='(?=(?:'+NUMR+')[ -]?(?:'+UNR+'\\b|[a-z]))',parts=[];
+function split(t){t=halves(t).replace(/ on (?=(?:an? |one |two |\d+ (?:slices? )?(?:of )?)?((?:whole wheat |white |rye |sourdough )?(?:toast|bread|bagel|rice|english muffin|crackers?))\b)/gi,', ');const N='(?=(?:'+NUMR+')[ -]?(?:'+UNR+'\\b|[a-z]))',parts=[];
   for(const p of t.replace(/(\d),(?=\d{3})/g,'$1').split(/[,;\n•]+/)){const x=p.trim();if(!x)continue;if(parts.length&&(COOK.test(x)||!amount(x).food)){parts[parts.length-1]+=' '+x;continue}
     for(const y of x.split(new RegExp('\\s+(?:and|with|plus|\\+|&)\\s+'+N,'i'))){const h=y.split(/\s+(?:and|with|plus|\+|&)\s+/i);const whole=AL.has(key(amount(y).food));if(!whole&&h.length>1&&h.every(z=>AL.has(key(amount(z).food))))parts.push(...h);else parts.push(y.trim())}}
   return parts.filter(Boolean)}
@@ -234,21 +234,36 @@ function fromLabel(l,text){const a=text?amount(text):{q:null,u:'',said:'',food:'
 
 /* text plus labels already read -> items for the page */
 /* two photos of one package: the numbers both show agree, and one fills the other's gaps */
-function join(ls){const out=[];for(const l of ls){const m=out.find(o=>{const k=Object.keys(l.n).filter(x=>x in o.n&&(l.n[x]||o.n[x])),same=k.filter(x=>Math.abs(l.n[x]-o.n[x])<=Math.max(.6,o.n[x]*.06)).length;return k.length>=2?same/k.length>=.7:(o.missing.length||l.missing.length)&&same===k.length});
-  if(!m){out.push(l);continue}const a=m.found>=l.found?m:l,b=a===m?l:m,n={...b.n,...a.n};for(const x in b.n)if(x in a.n&&(b.sure?.[x]||0)>(a.sure?.[x]||0))n[x]=b.n[x];out[out.indexOf(m)]=tidy({...b,...a,n,size:a.size||b.size,unit:a.size?a.unit:b.unit,house:a.house||b.house,found:Object.keys(n).length})}return out}
+function join(ls){const out=[];for(const l of ls){const m=out.find(o=>{const k=Object.keys(l.n).filter(x=>x in o.n&&(l.n[x]||o.n[x])),same=k.filter(x=>Math.abs(l.n[x]-o.n[x])<=Math.max(.6,o.n[x]*.06)).length;if(o.size&&l.size&&o.size!==l.size)return false;return k.length>=2?same/k.length>=.7:k.length===1&&(o.missing.length||l.missing.length)&&same===1});
+  if(!m){out.push(l);continue}const a=m.found>=l.found?m:l,b=a===m?l:m,n={...b.n,...a.n};for(const x in b.n)if(x in a.n&&(b.sure?.[x]||0)>(a.sure?.[x]||0))n[x]=b.n[x];out[out.indexOf(m)]=tidy({...b,...a,n,src:[...m.src||[],...l.src||[]].sort(),text:(m.text||'')+'\n'+(l.text||''),size:a.size||b.size,unit:a.size?a.unit:b.unit,house:a.house||b.house,found:Object.keys(n).length})}return out}
+/* "For breakfast I had..." -> just the foods */
+const plain=t=>t.replace(/\b(?:for|at) (?:my )?(?:breakfast|lunch|dinner|supper|brunch|(?:a |an? \w+ )?snack)\b\s*[,:]?/gi,' ').replace(/\b(?:this morning|this afternoon|this evening|today|tonight|yesterday|last night)\b\s*,?/gi,' ').replace(/\b(?:i|we)(?:'ve|’ve| have)? ?(?:just |also )?(?:had|ate|eaten|drank|have|used)\b\s*:?/gi,' ').replace(/\b(?:and then|followed by|as well as|along with|and also|also|then|plus)\b/gi,',').replace(/\btopped with\b/gi,'with').replace(/([a-z)])\.(?=\s|$)/gi,'$1,').replace(/(^|[\s,])of (?:the|my|that|this|some) /gi,'$1of ').replace(/(^|,|\band |\bwith )\s*(?:the|my|that|this|some) /gi,'$1 ').replace(/[ \t]+/g,' ').replace(/^[\s,]+/,'').replace(/(?:,\s*)+,/g,',');
+const NOT=new Set('fat free low whole reduced plain light total calorie serving container size sugar added daily value protein iron calcium sodium dietary fiber vitamin potassium amount trans saturated salt water'.split(' '));
+/* how likely is it that this label belongs to this food? compare its make-up with the food list, its serving unit and any words in the photo */
+function match(l,seg){const a=amount(seg);let s=0;const T=new Set(toks(l.text||'')),w=toks(a.food).filter(t=>t.length>3&&!NOT.has(t));if(w.some(t=>T.has(t)))s+=3;
+  if(l.house&&a.u&&l.house.u===a.u&&!MASS[a.u]&&!VOL[a.u])s+=1.2;if(l.house&&!a.u&&toks(l.house.food||'').some(t=>w.includes(t)))s+=1.5;
+  const R=search(a.food).slice(0,4);if(!R.length)return s-1;let best=9;R.forEach((r,i)=>{const n=nut(r.f),f=x=>{const t=Math.max(1,(x.protein||0)*4+(x.carbs||0)*4+(x.fat||0)*9);return[(x.protein||0)*4/t,(x.carbs||0)*4/t,(x.fat||0)*9/t]},p=f(l.n),q=f(n);let d=p.reduce((t,v,k)=>t+Math.abs(v-q[k]),0)*1.6;
+    if(l.size&&l.n.kcal!=null)d+=Math.min(2,Math.abs(Math.log((l.n.kcal/l.size*100+8)/(n.kcal+8))))*1.3;best=Math.min(best,d+i*.12+(r.guess?.5:0))});return s-best}
+/* give every label its own food, best overall fit */
+function assign(L,S){const M=L.map(l=>S.map(g=>match(l,g)));let best=null;const go=(i,used,sc,m)=>{if(i===L.length){if(!best||sc>best.sc)best={sc,m:[...m]};return}
+    for(let j=0;j<S.length;j++)if(!used.has(j)){used.add(j);m.push(j);go(i+1,used,sc+M[i][j],m);m.pop();used.delete(j)}if(L.length>S.length){m.push(-1);go(i+1,used,sc-6,m);m.pop()}};go(0,new Set(),0,[]);return best.m}
+/* items in the order they were said; a food with a label uses the label, the rest come from the food list */
+function serve(meal){const out=[];meal.segs.forEach((g,j)=>{const i=meal.map.indexOf(j),x=i>=0?fromLabel(meal.labels[i],g):find(g);if(x)out.push({...x,seg:j,lab:i})});meal.map.forEach((j,i)=>{if(j===-1)out.push({...fromLabel(meal.labels[i]),seg:-1,lab:i})});return out}
+/* move a label to another food; if that food had a label, they swap */
+function move(meal,lab,seg){const old=meal.map[lab],o=meal.map.indexOf(seg);if(o>=0&&seg>=0)meal.map[o]=old;meal.map[lab]=seg;return meal}
 function solve(text,labels=[]){labels=join(labels);let note='';const pasted=isLabel(text)?label(text):null;let segs=[];
-  if(pasted?.ok){labels=[pasted,...labels];const first=text.split(/\n|nutrition facts/i)[0].trim();if(first&&first.length<60&&!/serving|calorie|amount/i.test(first))segs=[first]}else segs=split(text);
-  const good=labels.filter(l=>l.ok),items=good.map((l,i)=>fromLabel(l,segs[i]));for(const s of segs.slice(good.length)){const x=find(s);if(x)items.push(x)}
+  if(pasted?.ok){labels=[pasted,...labels];const first=text.split(/\n|nutrition facts/i)[0].trim();if(first&&first.length<60&&!/serving|calorie|amount/i.test(first))segs=[plain(first)]}else segs=split(plain(text)).filter(g=>amount(g).food||labels.length);
+  const good=labels.filter(l=>l.ok).slice(0,6),meal={segs:segs.slice(0,40),labels:good};meal.map=good.length?(segs.length?assign(good,meal.segs):good.map(()=>-1)):[];
   if(labels.length>good.length)note='I couldn’t read '+(good.length?'one of the labels':'that label')+'. Try again with the nutrition panel filling most of the picture, or enter the numbers yourself.';
-  else if(good.length)note='Please compare the numbers with your label before you save.';
-  return{items,note}}
+  else if(good.length)note=segs.length>1?'Check that each label went with the right food, and compare the numbers before you save.':'Please compare the numbers with your label before you save.';
+  return{items:serve(meal),note,meal}}
 
 /* ---- what to eat next ---- */
 const I=[['Greek yogurt with blueberries',['greek yogurt',200],['blueberry',75]],['Grilled chicken and broccoli',['chicken breast',150],['broccoli',150]],['Baked salmon with asparagus',['salmon',140],['asparagus',130]],['Two eggs on whole wheat toast',['egg',100],['whole wheat bread',32]],['Tuna with cucumber and tomato',['tuna',120],['cucumber',120],['tomato',120]],['Cottage cheese with strawberries',['cottage cheese',170],['strawberry',120]],['Lentils with spinach',['lentil',200],['cooked spinach',120]],['Black beans and rice',['black bean',150],['rice',120]],['Turkey, sweet potato and green beans',['turkey breast',120],['sweet potato',130],['green bean',120]],['Tofu with bell pepper and brown rice',['tofu',150],['bell pepper',120],['brown rice',120]],['Shrimp with zucchini',['shrimp',140],['zucchini',200]],['Apple with peanut butter',['apple',180],['peanut butter',16]],['A handful of almonds and an orange',['almond',28],['orange',131]],['Oatmeal with banana',['oatmeal',234],['banana',100]],['Red pepper with hummus',['bell pepper',150],['hummus',45]],['Edamame',['edamame',155]],['A kiwi and a glass of skim milk',['kiwi',69],['skim milk',245]],['Sirloin steak with spinach salad',['steak',140],['spinach',60],['tomato',100]],['Carrots and a boiled egg',['carrot',120],['egg',50]],['Raspberries',['raspberry',125]],['Cucumber and tomato salad',['cucumber',150],['tomato',150]]];
 function ideas(left,lows,ate=[],turn=0){const R=I.map(([name,...p])=>{const n={};for(const[a,g]of p){const f=byName().get(AL.get(key(a)).d);K.forEach((k,i)=>n[k]=(n[k]||0)+(f.v[i]||0)*g/100)}
     let s=-Math.max(0,n.kcal-Math.max(left.kcal,60))/60;s+=Math.min(n.protein,Math.max(0,left.protein))/12;for(const[k,dv]of lows)s+=Math.min(n[k]/dv,1)*1.2;s-=Math.max(0,n.fat-Math.max(left.fat,3))/10+Math.max(0,n.carbs-Math.max(left.carbs,5))/20;if(ate.some(a=>p.some(q=>toks(a)[0]===toks(q[0])[0])))s-=.8;return{name,n,s,p}}).sort((a,b)=>b.s-a.s).slice(turn%4*3,turn%4*3+3);
   return R.map(r=>{const top=lows.map(([k,dv,l])=>[r.n[k]/dv,l]).filter(x=>x[0]>=.15).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);return`${r.name}: ${r.p.map(q=>q[1]+' g '+q[0]).join(', ')}. About ${Math.round(r.n.kcal)} calories and ${Math.round(r.n.protein)} g protein${top.length?', with '+top.join(' and '):''}.`}).join('\n')}
-root.Food={load,search,amount,split,label,isLabel,tidy,solve,pick,ideas,find,_A:A,_names:()=>byName(),K};
+root.Food={load,search,amount,split,label,isLabel,tidy,solve,serve,move,plain,pick,ideas,find,_A:A,_names:()=>byName(),K};
 })(typeof window==='undefined'?globalThis:window);
 </script>
 <script>
@@ -316,7 +331,7 @@ function panel(g,f){const lh=med(f.map(w=>w.Y-w.y));let x=1e9,y=1e9,X=0,Y=0;cons
 const clip=(g,x,y,X,Y)=>{x=Math.max(0,x);y=Math.max(0,y);return{x,y,w:Math.min(g.w,X)-x,h:Math.min(g.h,Y)-y}};
 root.readLabel=async(file,getOcr,stop=()=>false,trace)=>{
   const ocr=await getOcr(),halt=()=>{if(stop())throw err('cancelled')},base=await load(file),reads=[],say=(...a)=>trace?.(...a);let best={f:[]};
-  const add=(t,how)=>{const l=Food.label(t);reads.push(l);say('read',how,l,t);return l};
+  const add=(t,how)=>{const l=Food.label(t);l.text=t;reads.push(l);say('read',how,l,t);return l};
   // 1. where is the label, and which way up?
   for(const[q,inv]of[[0,0],[0,1],[1,0],[3,0],[2,0],[1,1],[3,1]]){halt();const g=turn(base,q),k=Math.min(1,1700/Math.max(g.w,g.h)),r=await look(ocr,g,{x:0,y:0,w:g.w,h:g.h},k,inv,q||inv?11:11);r.g=g;r.inv=inv;add(r.text,'look '+q+inv);if(r.f.length>best.f.length)best=r;if(best.f.length>=5)break}
   if(best.f.length<2){return finish(reads)}
@@ -350,7 +365,7 @@ function vote(reads){const V={},out={n:{},sure:{}};for(const l of reads)for(cons
   const s=[...S.values()].sort((a,b)=>b[0]-a[0])[0],u=[...U.values()].sort((a,b)=>b[0]-a[0])[0];if(s){out.size=s[1].size;out.unit=s[1].unit}if(u)out.house=u[1].house;out.reads=reads.length;return out}
 const M4=['kcal','protein','carbs','fat'];
 const done=o=>M4.every(k=>k in o.n&&o.sure[k]>=2)&&fits(o.n.kcal,o.n.protein,o.n.carbs,o.n.fat)&&!!o.size&&['satfat','sodium','fiber','calcium','iron','potassium'].filter(k=>k in o.n&&o.sure[k]>=1).length>=5;
-function finish(reads){const o=vote(reads);o.found=Object.keys(o.n).length;return o}
+function finish(reads){const o=vote(reads);o.text=reads.map(l=>l.text||'').join('\n').slice(0,20000);o.found=Object.keys(o.n).length;return o}
 root.readLabel.vote=vote;
 })(window);
 </script>
@@ -377,7 +392,7 @@ let ocr;const reader=()=>ocr??=(async()=>{if(!window.Tesseract)await new Promise
   const u=p=>new URL(p,location.href).href;const w=await Tesseract.createWorker('eng',1,{workerPath:u('vendor/worker.min.js'),corePath:u('vendor/core'),langPath:u('vendor/lang'),workerBlobURL:false});await w.setParameters({preserve_interword_spaces:'0'});return w})().catch(e=>{ocr=null;throw e.code?e:err('offline')});
 const readOne=async(f,stop)=>Food.tidy(await readLabel(f,reader,stop,window.trace));
 const sample=async()=>{throw err('failed')};
-sample.json=async(p,o={})=>{let off=false;o.signal?.addEventListener('abort',()=>off=true);const work=(async()=>{await ready();const L=[];for(const f of o.images||[])L.push(await readOne(f,()=>off));window.lastLabels=L;return Food.solve(p,L)})();
+sample.json=async(p,o={})=>{let off=false;o.signal?.addEventListener('abort',()=>off=true);const work=(async()=>{await ready();const L=[];for(const[i,f]of(o.images||[]).entries()){const e=document.getElementById('prog');if(e&&o.images.length>1)e.textContent=`Reading label ${i+1} of ${o.images.length}…`;const l=await readOne(f,()=>off);l.src=[i];L.push(l)}window.lastLabels=L;return Food.solve(p,L)})();
   return Promise.race([work,new Promise((_,n)=>o.signal?.addEventListener('abort',()=>n(err('cancelled'))))])};
 sample.limits=async()=>({images:{maxCount:5,maxInputBytes:4e7,mediaTypes:['image/*']}});
 window.claude={use:async n=>({db,user:{id:async()=>'me'},sample})[n]??null,hot:{snapshot(){}}};
@@ -536,41 +551,43 @@ function recents(){const m=new Map();for(const d of Object.keys(log).sort().reve
 function drawDlg(){const D=draft;if(!D)return;const ed=!!D.edit,R=ed||D.items.length?[]:recents(),tot=k=>sum(D.items,k),ai=!!sample,img=limits?.images;
   $('dlg').innerHTML=`<div class="row sp"><h2 id="dt">${ed?'Edit <em>food</em>':D.items.length?'Check <em>and save</em>':'What did <em>you eat?</em>'}</h2><button class="plain" id="x" aria-label="Close">Close</button></div>
 <div class="seg" style="margin:10px 0 14px">${MEALS.map((m,i)=>`<label style="--k:${m[2]}"><input type="radio" name="dm" id="dm-${i}" value="${m[0]}" ${D.meal===m[0]?'checked':''}><span>${m[1]}</span></label>`).join('')}</div>
-${ed||D.items.length?'':`<label>Food and how much<textarea id="dtext" maxlength="3000" placeholder="6 oz grilled chicken, 1 cup rice, 1 tablespoon olive oil">${esc(D.text)}</textarea></label>
-${img?`<label class="drop" style="margin-top:12px">Add photos of the nutrition label<input type="file" id="dfile" accept="${esc(img.mediaTypes.join(','))}" multiple></label><p class="small soft" style="margin-top:6px">Then type the food and how much you ate, such as peanut butter, 2 tablespoons. If the label wraps around the package, add two photos, one from each side.</p><div class="ph">${photos.map((p,i)=>`<button data-rmph="${i}" aria-label="Remove photo ${i+1}"><img src="${p.url}" alt=""></button>`).join('')}</div>`:''}
+${ed||D.items.length?'':`<label>Describe your meal<textarea id="dtext" maxlength="3000" placeholder="1 slice of bread with 2 hard-boiled eggs and 1 tablespoon of ricotta">${esc(D.text)}</textarea></label>
+${img?`<label class="drop" style="margin-top:12px">Add photos of the nutrition label<input type="file" id="dfile" accept="${esc(img.mediaTypes.join(','))}" multiple></label><p class="small soft" style="margin-top:6px">Add a photo for each food that has a label, up to 5. I match them to your foods and look up the rest. If a label wraps around the package, take it from both sides.</p><div class="ph">${photos.map((p,i)=>`<button data-rmph="${i}" aria-label="Remove photo ${i+1}"><img src="${p.url}" alt=""></button>`).join('')}</div>`:''}
 ${ai?'':'<p class="small soft" style="margin-top:8px">Enter the numbers from the label yourself.</p>'}
 <p class="err" role="alert" style="margin-top:10px">${esc(D.err)}</p>
 <div class="row" style="margin-top:8px">${ai?`<button class="go" id="work" ${busy==='work'?'disabled':''}>${busy==='work'?'Working it out…':'Work out nutrition'}</button>`:''}${busy==='work'?'<button id="stop">Stop</button>':'<button id="manual">Enter numbers myself</button>'}</div>
-${busy==='work'?'<p class="small soft" style="margin-top:8px">A label can take up to a minute.</p>':''}
+${busy==='work'?'<p class="small soft" id="prog" style="margin-top:8px">A label can take up to a minute.</p>':''}
 ${R.length?`<h3 style="margin-top:20px">Eat it again</h3><div class="chips" style="margin-top:6px">${R.map((i,j)=>`<button data-again="${j}">${esc(i.name)}, ${fmt(eaten(i,'kcal'))} cal</button>`).join('')}</div>`:''}`}
 ${D.note?`<p style="margin-top:6px">${esc(D.note)}</p>`:''}
 ${D.items.map(card).join('')}
 ${D.items.length?`${ed?'':`<button class="plain" id="another" style="margin-top:8px">Add another by hand</button>`}<div class="row sp" style="margin-top:16px"><div><b id="dtot" style="font-size:22px">${fmt(tot('kcal'))} calories</b></div><div class="row">${ed?'<button id="del">Delete</button>':'<button id="back">Start over</button>'}<button class="go" id="save">Save</button></div></div><p class="err" id="derr" role="alert"></p>`:''}`}
 const off=i=>{const a=eaten(i,'kcal'),b=eaten(i,'protein')*4+eaten(i,'carbs')*4+eaten(i,'fat')*9;return Math.abs(a-b)>Math.max(60,a*.3)};
 const show=(i,k)=>{const x=eaten(i,k);return x?String(+x.toFixed(x<10?1:0)):(k==='kcal'||MAC.some(m=>m[0]===k)?'0':'')};
+function labelPick(i,j){const m=draft.plan;if(!m?.labels.length||i.seg==null||i.seg<0||m.segs.length<2)return'';const p=i.lab>=0?(m.labels[i.lab].src||[]).map(x=>photos[x]).filter(Boolean):[];return`<div class="lp">${p.map(x=>`<img src="${x.url}" alt="">`).join('')}<label class="small">Numbers from<select data-lab="${j}"><option value="-1">Food list</option>${m.labels.map((l,x)=>`<option value="${x}" ${x===i.lab?'selected':''}>Label photo ${(l.src||[x]).map(q=>q+1).join(' and ')}</option>`).join('')}</select></label></div>`}
+function relabel(j,v){const D=draft,i=D.items[j],m=D.plan;if(v<0)m.map[i.lab]=-2;else Food.move(m,v,i.seg);const f=Food.serve(m).map(clean),keep=D.items.filter(x=>x.seg!==-1).map(x=>{const n=x.seg>=0&&f.find(y=>y.seg===x.seg);return n&&n.lab!==x.lab?n:x});D.items=[...keep,...f.filter(x=>x.seg===-1).map(x=>D.items.find(y=>y.seg===-1&&y.lab===x.lab)||x)];drawDlg();$('n-'+Math.min(j,D.items.length-1))?.closest('.item').scrollIntoView({block:'nearest'})}
 function card(i,j){const u=Object.keys(UNITS[i.kind]);
   return`<div class="item" data-i="${j}"><div class="row" style="flex-wrap:nowrap"><input id="n-${j}" data-f="name" aria-label="Food name" value="${esc(i.name)}" placeholder="Food name" maxlength="120">${draft.edit?'':`<button class="plain" data-rm="${j}" aria-label="Remove ${esc(i.name)}">Remove</button>`}</div>
 <div class="form" style="margin-top:10px;gap:8px"><label>Amount eaten<input id="a-${j}" data-f="amt" inputmode="decimal" value="${+(+i.amt).toFixed(2)}"></label><label>Unit<select id="u-${j}" data-f="unit">${u.map(x=>`<option ${x===i.unit?'selected':''}>${x}</option>`).join('')}</select></label></div>
 <div class="n4">${[['kcal','Calories'],...MAC.map(m=>[m[0],m[1]+', g'])].map(([k,n])=>`<label>${n}<input id="${k}-${j}" data-n="${k}" inputmode="decimal" value="${show(i,k)}"></label>`).join('')}</div>
-<p class="small ${i.src==='label'?'good':'soft'}" style="margin-top:8px">${i.src==='label'?'Read from your label':i.src==='you'?'Your numbers':'From the USDA food list'}${i.note?'. '+esc(i.note):''}</p>
+${labelPick(i,j)}<p class="small ${i.src==='label'?'good':'soft'}" style="margin-top:8px">${i.src==='label'?'Read from your label':i.src==='you'?'Your numbers':'From the USDA food list'}${i.note?'. '+esc(i.note):''}</p>
 ${i.alts?.length>1?`<label class="small" style="display:block;margin-top:8px">Matched to<select data-alt="${j}">${i.alts.map(a=>`<option value="${a.i}" ${a.name===i.match?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`:''}
 <p class="small err" data-off ${off(i)?'':'hidden'}>Calories and macros don’t quite match. Check them against the label.</p>
 <details><summary>Vitamins, minerals and more</summary><div class="n3">${[...VITS,...MINS,...LIMS].map(v=>`<label>${v[1]}, ${v[2]}<input id="${v[0]}-${j}" data-n="${v[0]}" inputmode="decimal" value="${show(i,v[0])}"></label>`).join('')}</div></details></div>`}
 function refresh(j,skip){const i=draft.items[j],c=$('dlg').querySelector(`[data-i="${j}"]`);for(const e of c.querySelectorAll('[data-n]'))if(e!==skip)e.value=show(i,e.dataset.n);c.querySelector('[data-off]').hidden=!off(i);$('dtot').textContent=fmt(sum(draft.items,'kcal'))+' calories'}
 const blank=()=>({name:'',amt:1,unit:'serving',kind:'serving',base:1,n:{},src:'you',note:''});
 function clean(x){const kind=['g','ml'].includes(x?.unit)?x.unit:'serving',base=num(x?.basis)||(kind==='serving'?1:100),amt=num(x?.eaten)||base,n={};for(const k of KEYS)n[k]=num(x?.n?.[k]);
-  return{name:String(x?.name||'Food').slice(0,120),amt,unit:kind,kind,base,n,said:String(x?.said||'').slice(0,60),src:x?.from==='label'?'label':'estimate',note:String(x?.note||'').slice(0,200),alts:x?.alts,ask:x?.ask,match:x?.match}}
+  return{name:String(x?.name||'Food').slice(0,120),amt,unit:kind,kind,base,n,said:String(x?.said||'').slice(0,60),src:x?.from==='label'?'label':'estimate',note:String(x?.note||'').slice(0,200),alts:x?.alts,ask:x?.ask,match:x?.match,seg:x?.seg,lab:x?.lab}}
 const SAY={image_rejected:'One of those photos can’t be opened. Try another photo.',offline:'I need the internet once to load the food list and label reader. Check your connection and try again.'};
 const say=e=>SAY[e?.code]||'That didn’t work. Try again, or enter the numbers yourself.';
 let ctl;
 async function work(){const D=draft;D.text=$('dtext').value.trim();if(!D.text&&!photos.length){D.err='Type what you ate or add a photo first.';return drawDlg()}
   D.err='';busy='work';drawDlg();ctl=new AbortController();const mine=ctl;
   try{const o={signal:mine.signal,cache:false};if(photos.length)o.images=photos.map(p=>p.file);const r=await sample.json(D.text,o);
-    D.items=(Array.isArray(r?.items)?r.items:[]).slice(0,25).map(clean);D.note=String(r?.note||'').slice(0,300);if(!D.items.length){D.err=D.note||'I couldn’t find any food in that. Add a bit more detail.';D.note=''}}
+    D.items=(Array.isArray(r?.items)?r.items:[]).slice(0,25).map(clean);D.note=String(r?.note||'').slice(0,300);D.plan=r?.meal;const said=/\b(breakfast|lunch|dinner|snack)\b/i.exec(D.text);if(said&&!D.picked)D.meal=said[1].toLowerCase();if(!D.items.length){D.err=D.note||'I couldn’t find any food in that. Add a bit more detail.';D.note=''}}
   catch(e){if(e?.code!=='cancelled')D.err=say(e)}
   if(ctl===mine){busy=null;if(draft===D)drawDlg()}}
 async function save(){const D=draft,b=$('save'),patch={};for(const i of D.items){if(!i.name.trim()){$('derr').textContent='Give each food a name.';return}if(!num(i.amt)){$('derr').textContent='Enter how much you ate.';return}}
-  b.disabled=true;D.items.forEach((i,j)=>{const{id,alts,ask,match,...v}=i;patch[D.edit||newId()]={...v,said:v.said||'',meal:D.meal,at:v.at||Date.now()+j}});
+  b.disabled=true;D.items.forEach((i,j)=>{const{id,alts,ask,match,seg,lab,...v}=i;patch[D.edit||newId()]={...v,said:v.said||'',meal:D.meal,at:v.at||Date.now()+j}});
   try{await saveDay(D.date,{items:patch});if(draft===D)$('dlg').close();toast(D.edit?'Changes saved':`Added to ${MEALS.find(m=>m[0]===D.meal)[1].toLowerCase()}`)}catch(e){b.disabled=false;$('derr').textContent=oops(e)}}
 async function del(){const D=draft,id=D.edit,old=items(D.date).find(i=>i.id===id);try{await saveDay(D.date,{items:{[id]:null}});$('dlg').close();toast('Deleted','Undo',()=>{const{id:_,...v}=old;saveDay(D.date,{items:{[id]:v}}).catch(e=>toast(oops(e)))})}catch(e){$('derr').textContent=oops(e)}}
 async function idea(){const d=cur,T=plan(),l=items(d),left=Object.fromEntries(['kcal','protein','carbs','fat'].map(k=>[k,T[k]-sum(l,k)]));try{await Phone.ready();ideas[d]=(Food.ideas(left,[...VITS,...MINS].sort((a,b)=>sum(l,a[0])/a[3]-sum(l,b[0])/b[3]).slice(0,5).map(v=>[v[0],v[3],v[1].toLowerCase().replace(/^vitamin (.)/,(m,x)=>'vitamin '+x.toUpperCase())]),l.map(i=>i.name),idea.n=(idea.d===d?(idea.n??-1)+1:0))).replace(/\n+/g,'\n\n');idea.d=d}catch(e){toast(say(e))}render(true)}
@@ -599,7 +616,7 @@ dl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!draft
   else if(d.rmph){D.text=$('dtext').value;URL.revokeObjectURL(photos[d.rmph].url);photos.splice(d.rmph,1);drawDlg()}
   else if(d.rm){D.items.splice(d.rm,1);drawDlg()}
   else if(d.again){const{id,meal,at,...v}=structuredClone(recents()[d.again]);D.items=[v];drawDlg()}});
-dl.addEventListener('change',e=>{const t=e.target;if(t.dataset.alt){const j=+t.dataset.alt,i=draft.items[j];draft.items[j]=clean(Food.pick(i.ask,i.alts,+t.value));drawDlg();$('u-'+j)?.closest('.item').scrollIntoView({block:'nearest'});return}if(t.name==='dm')draft.meal=t.value;
+dl.addEventListener('change',e=>{const t=e.target;if(t.name==='dm')draft.picked=true;if(t.dataset.lab)return relabel(+t.dataset.lab,+t.value);if(t.dataset.alt){const j=+t.dataset.alt,i=draft.items[j];draft.items[j]={...clean(Food.pick(i.ask,i.alts,+t.value)),seg:i.seg,lab:i.lab};drawDlg();$('u-'+j)?.closest('.item').scrollIntoView({block:'nearest'});return}if(t.name==='dm')draft.meal=t.value;
   if(t.id==='dfile'){draft.text=$('dtext').value;const mx=limits.images.maxCount;for(const f of t.files){if(photos.length>=mx){draft.err=`Up to ${mx} photos at a time.`;break}if(f.size>limits.images.maxInputBytes){draft.err='That photo is too large.';continue}photos.push({file:f,url:URL.createObjectURL(f)})}drawDlg()}});
 dl.addEventListener('input',e=>{const t=e.target,c=t.closest('[data-i]');if(!c){if(t.id==='dtext')draft.text=t.value;return}const j=+c.dataset.i,i=draft.items[j],f=t.dataset.f,k=t.dataset.n;
   if(f==='name')i.name=t.value;else if(f==='amt'){if(num(t.value)){i.amt=num(t.value);i.said='';refresh(j)}else i.amt=0}
