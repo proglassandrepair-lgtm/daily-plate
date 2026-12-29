@@ -185,31 +185,40 @@ function split(t){t=halves(t);const N='(?=(?:'+NUMR+')[ -]?(?:'+UNR+'\\b|[a-z]))
 const DV={fat:78,satfat:20,sodium:2300,carbs:275,fiber:28,addsugar:50,protein:50,vitD:20,calcium:1300,iron:18,potassium:4700,vitA:900,vitC:90,vitE:15,b1:1.2,b2:1.3,b3:16,b6:1.7,folate:400,b12:2.4,magnesium:420,zinc:11,vitK:120};
 const isLabel=t=>/calories|energy|kcal/i.test(t)&&/serving|total fat|protein|carb|sodium|per 100/i.test(t);
 function label(raw){
-  const t=raw.replace(/\bT[bh6o]{1,2}s?p\b/gi,'tbsp').replace(/[|_~“”"]/g,' ').replace(/[Oo](?=\s?m?[g9]\b)/g,'0').replace(/(\d)[Oo](?=\d|\b|\s?m?g)/g,'$10').replace(/\b[lI](?=\d|\s?m?c?g\b)/g,'1').replace(/\b(\d)(\d\/\d)\b/g,'$1 $2').replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/[ \t]+/g,' ');
-  const L=t.split('\n').map(s=>s.trim()).filter(Boolean),n={},out={n,found:0};
+  const t=raw.replace(/([\dOoA])\s?meg\b/g,'$1mcg').replace(/\bA(?=mc?g\b)/g,'4').replace(/\b(vit\w*\.? ?D)[Oo]/gi,'$1 0').replace(/\bi(?=mc?g\b)/g,'1').replace(/[Oo](?=\s?mcg\b)/g,'0').replace(/(^|[^a-z])[\\|\/l1!]?ron(?= ?[\d<])/gim,'$1Iron').replace(/([a-z])\s?d\s?g\b/g,'$1 4g').replace(/\bT[bh6o]{1,2}s?p\b/gi,'tbsp').replace(/[|_~“”"]/g,' ').replace(/[Oo](?=\s?m?[g9]\b)/g,'0').replace(/(\d)[Oo](?=\d|\b|\s?m?g)/g,'$10').replace(/\b[lI](?=\d|\s?m?c?g\b)/g,'1').replace(/\b(\d)(\d\/\d)\b/g,'$1 $2').replace(/(\d),(\d{3})/g,'$1$2').replace(/(\d)\s*,\s*(\d)/g,'$1.$2').replace(/[ \t]+/g,' ');
+  const L=t.split('\n').map(s=>s.trim()).filter(Boolean),n={},Q={},out={n,q:Q,found:0};
   const ss=t.match(/serv\w*\.? ?s[il1]\w{1,2}:?\s*([^\n]*(?:\n[^\n]*)?)/i)||t.match(/(?:per|1) serving\s*\(([^\n)]*\))/i);
   if(ss){const s=ss[1],w=s.match(/\(?\s*(\d+(?:\.\d+)?)\s?(g|ml|mL|9|q)\s?[)\]}]/)||s.match(/(\d+(?:\.\d+)?)\s?(g|ml|mL)\b/)||s.match(/\(\s?(\d{2,})(9|q)\s?\b/);
     if(w){out.size=+w[1];out.unit=/ml/i.test(w[2])?'ml':'g'}const h=amount(s.split(/[(\n]/)[0].replace(/^about /i,''));if(h.q)out.house={q:h.q,u:h.u,food:h.food}}
+  // "1/4 cup (55g)" or "(28g/about 1/4 cup)" anywhere on the panel beats a guess from the serving line
+  if(out.house&&/chol|fat|sod|serv|prot|carb/i.test(out.house.food||''))delete out.house;
+  {const m=t.match(new RegExp('('+NUMR+' ?(?:'+UNR+'))\\W{0,2}[([]\\s?(\\d{1,3}(?:\\.\\d)?) ?(g|ml|9)\\b','i')),v=t.match(new RegExp('(\\d{1,3}) ?g ?\\W ?(?:about )?('+NUMR+' ?(?:cups?|tbsp|tsp))','i'));
+   if(m){const h=amount(m[1]);if(h.q)out.house={q:h.q,u:h.u,food:''};if(!out.size){out.size=+m[2];out.unit=/ml/i.test(m[3])?'ml':'g'}}
+   if(v){const h=amount(v[2]);if(h.q)out.house={q:h.q,u:h.u,food:''};if(!out.size){out.size=+v[1];out.unit='g'}}}
   if(!out.size){const w=t.match(/[([]\s?(\d{1,3}(?:\.\d+)?)\s?(g|ml)\s?[)\]]/i);if(w){out.size=+w[1];out.unit=w[2].toLowerCase()==='ml'?'ml':'g'}}
+  if(out.house&&VOL[out.house.u]&&out.house.u!=='ml'&&out.house.q>16)delete out.house;
   const p100=/per 100 ?(g|ml)/i.exec(t);if(p100&&!ss){out.size=100;out.unit=p100[1].toLowerCase()}
-  let c;for(let i=0;i<L.length&&c==null;i++){if(/calories from|calories a day|calorie diet|calories per gram/i.test(L[i]))continue;let m=L[i].match(/calories\D{0,12}(\d{1,4})\b/i)||L[i].match(/(\d{1,4}) ?kcal/i);if(m)c=+m[1];else if(/\bcalories\b/i.test(L[i])){m=(L[i+1]||'').match(/^\D{0,3}(\d{1,4})\b(?!\s?(?:%|g|mg))/)||(L[i-1]||'').match(/\b(\d{1,4})$/);if(m)c=+m[1]}}
+  let c;for(let i=0;i<L.length&&c==null;i++){if(/calories from|calories a day|calorie diet|calories per gram/i.test(L[i]))continue;let m=L[i].match(/calories\D{0,12}(\d{1,4})\b/i)||L[i].match(/(\d{1,4}) ?kcal/i);if(m)c=+m[1];else if(/\bcalories\b/i.test(L[i])){m=(L[i+1]||'').match(/^(?![^\d]*(?:fat|sod|chol|vit|carb|prot|trans))\D{0,14}(\d{1,4})\b(?!\s?(?:%|g|mg))/i)||(L[i-1]||'').match(/\b(\d{1,4})$/);if(m)c=+m[1]}}
   if(c!=null&&c<2500){n.kcal=c;out.found++}
-  const take=(k,re,u)=>{for(const l of L){const m=l.match(re);if(!m)continue;const rest=l.slice(m.index+m[0].length).replace(/^[^\d<]*/,'');let v=null,x;
+  const take=(k,re,u)=>{for(const l of L){const m=l.match(re);if(!m)continue;const rest=l.slice(m.index+m[0].length).replace(/^[^\d<]*/,'');let v=null,x,der=false;
       const pc=rest.match(/(\d{1,3}) ?%/),pct=pc?+pc[1]:null;
-      if(x=rest.match(/^<? ?(\d+(?:\.\d+)?) ?(mcg|ug|µg|mg|mq|g|q)?/i)){v=+x[1];const has=x[2],s=x[1],after=rest.slice(x[0].length);
-        if(/^\s?%/.test(after)&&!has){v=DV[k]?+s/100*DV[k]:null}
+      if(x=rest.match(/^<? ?(\d+(?:\.\d+)?) ?(mcg|ug|µg|mg|mq|g|q)?/i)){v=+x[1];if(/^</.test(x[0])&&v===1)v=.5;const has=x[2],s=x[1],after=rest.slice(x[0].length);
+        if(/^\s?%/.test(after)&&!has){v=DV[k]?+(+s/100*DV[k]).toFixed(1):null;der=true}
         // "79" is usually a misread "7g"; the printed % settles it when there is one
         else if(has&&u==='g'&&pct!=null&&DV[k]&&/^\d+9$/.test(s)&&Math.abs(+s/DV[k]*100-pct)>3&&Math.abs(+s.slice(0,-1)/DV[k]*100-pct)<=3)v=+s.slice(0,-1);
-        else if(!has&&u==='g'&&/^\d+\.\d9$/.test(s))v=+s.slice(0,-1);
+        else if(!has&&u==='g'&&(k==='fat'||k==='satfat')&&(x=after.match(/^ ?(\d) ?[g9]\b/)))v=+(s+'.'+x[1]);
+        else if(!has&&u==='g'&&/^\d+\.\d\d$/.test(s))v=+s.slice(0,-1);
+        else if(u==='g'&&pct>0&&DV[k]&&k!=='protein'&&/^\d{2,3}$/.test(s)&&Math.abs(+s/DV[k]*100-pct)>5&&Math.abs(+s/DV[k]*10-pct)<=1)v=+s/10;
         else if(!has&&u==='g'&&/^\d+9$/.test(s)){const a=+s.slice(0,-1),b=+s;v=pct!=null&&DV[k]?(Math.abs(a/DV[k]*100-pct)<=Math.abs(b/DV[k]*100-pct)?a:b):a}
         else if(!has&&u==='mg'&&/\d+(m9|rng)/.test(rest))v=+rest.match(/^(\d+)/)[1]}
-      if(v!=null&&pct!=null&&DV[k]&&pct>4&&k!=='protein'){const e=pct/100*DV[k];if(v>e*4||v<e/4)v=+e.toFixed(1)}
-      if(v!=null){n[k]=v;out.found++;return}}};
+      if(v!=null&&pct!=null&&DV[k]&&pct>4&&k!=='protein'){const e=pct/100*DV[k];if(v>e*4||v<e/4){v=+e.toFixed(1);der=true}}
+      if(v!=null){n[k]=v;const e=pct!=null&&DV[k]?Math.abs(v/DV[k]*100-pct):null;Q[k]=der?.4:e==null?1:e<=.56?2:e<=Math.max(1.2,pct*.08)?1:.4;out.found++;return}}};
   const F=[['fat',/total ?fat|^fat\b/i,'g'],['satfat',/sat(?:urated|\.)? ?fat|of which saturates/i,'g'],['sodium',/sodium/i,'mg'],['carbs',/total ?carb\w*\.?|^carb\w*/i,'g'],['fiber',/(?:dietary )?fib(?:er|re)/i,'g'],['protein',/protein/i,'g'],['vitD',/vit(?:amin|\.)? ?D\b/i,'mcg'],['calcium',/calcium/i,'mg'],['iron',/\biron/i,'mg'],['potassium',/potas\w*/i,'mg'],['vitA',/vit(?:amin|\.)? ?A\b/i,'mcg'],['vitC',/vit(?:amin|\.)? ?C\b/i,'mg'],['vitE',/vit(?:amin|\.)? ?E\b/i,'mg'],['b1',/thiamin/i,'mg'],['b2',/riboflavin/i,'mg'],['b3',/niacin/i,'mg'],['b6',/vit(?:amin|\.)? ?B ?6/i,'mg'],['folate',/folate/i,'mcg'],['b12',/vit(?:amin|\.)? ?B ?12/i,'mcg'],['magnesium',/magnesium/i,'mg'],['zinc',/\bzinc/i,'mg']];
   for(const f of F)take(...f);
   const ad=t.match(/incl\w*\.?\s?(\d+(?:\.\d+)?)\s?(g|9|q)?\s?(?:of )?added/i);if(ad){let v=ad[1];if(!ad[2]&&/^\d+9$/.test(v))v=v.slice(0,-1);n.addsugar=+v}
   const mac=['protein','carbs','fat'].filter(k=>k in n).length;out.ok=n.kcal!=null&&mac>=2||mac===3;if(n.kcal==null&&mac===3)n.kcal=Math.round(n.protein*4+n.carbs*4+n.fat*9);
   out.missing=['protein','carbs','fat'].filter(k=>!(k in n));return out}
+function tidy(o){const n=o.n;o.missing=['kcal','protein','carbs','fat'].filter(k=>!(k in n));if(!('kcal'in n)&&o.missing.length===1){n.kcal=Math.round(n.protein*4+n.carbs*4+n.fat*9);o.missing=[];o.guess=true}o.ok=o.found>=3&&o.missing.length<4;return o}
 function fromLabel(l,text){const a=text?amount(text):{q:null,u:'',said:'',food:''},size=l.size||0,kind=size?l.unit:'serving',basis=size||1;let eaten=basis,note='';
   const h=l.house,q=a.q??1;
   if(a.q==null)note='No amount given, so I used 1 serving';
@@ -220,14 +229,17 @@ function fromLabel(l,text){const a=text?amount(text):{q:null,u:'',said:'',food:'
   else if(MASS[a.u]||VOL[a.u]){eaten=VOL[a.u]&&kind==='g'?q*VOL[a.u]:basis;note=VOL[a.u]&&kind==='g'?'I assumed it weighs the same as water':'The label shows no weight, so I used 1 serving'}
   else if(h&&a.u!=='serving'&&!VOL[h.u]&&!MASS[h.u]&&(a.u||toks(h.food).some(w=>toks(a.food).includes(w)))&&(a.u===h.u||!a.u))eaten=basis*q/h.q;
   else eaten=basis*q;
-  const miss=l.missing.length?'I couldn’t read '+l.missing.join(' or ')+', so please type it in':'';
+  const miss=l.missing.length?'I couldn’t read '+l.missing.map(x=>x==='kcal'?'calories':x).join(' or ')+', so please type it in':'';
   return{name:a.food?a.food[0].toUpperCase()+a.food.slice(1):'Food from label',said:a.said,unit:kind,basis,eaten:+eaten.toFixed(1),from:'label',note:[miss,note].filter(Boolean).join('. '),n:l.n}}
 
 /* text plus labels already read -> items for the page */
-function solve(text,labels=[]){let note='';const pasted=isLabel(text)?label(text):null;let segs=[];
+/* two photos of one package: the numbers both show agree, and one fills the other's gaps */
+function join(ls){const out=[];for(const l of ls){const m=out.find(o=>{const k=Object.keys(l.n).filter(x=>x in o.n&&(l.n[x]||o.n[x])),same=k.filter(x=>Math.abs(l.n[x]-o.n[x])<=Math.max(.6,o.n[x]*.06)).length;return k.length>=2?same/k.length>=.7:(o.missing.length||l.missing.length)&&same===k.length});
+  if(!m){out.push(l);continue}const a=m.found>=l.found?m:l,b=a===m?l:m,n={...b.n,...a.n};for(const x in b.n)if(x in a.n&&(b.sure?.[x]||0)>(a.sure?.[x]||0))n[x]=b.n[x];out[out.indexOf(m)]=tidy({...b,...a,n,size:a.size||b.size,unit:a.size?a.unit:b.unit,house:a.house||b.house,found:Object.keys(n).length})}return out}
+function solve(text,labels=[]){labels=join(labels);let note='';const pasted=isLabel(text)?label(text):null;let segs=[];
   if(pasted?.ok){labels=[pasted,...labels];const first=text.split(/\n|nutrition facts/i)[0].trim();if(first&&first.length<60&&!/serving|calorie|amount/i.test(first))segs=[first]}else segs=split(text);
   const good=labels.filter(l=>l.ok),items=good.map((l,i)=>fromLabel(l,segs[i]));for(const s of segs.slice(good.length)){const x=find(s);if(x)items.push(x)}
-  if(labels.length>good.length)note='I couldn’t read '+(good.length?'one of the labels':'that label')+'. Try a closer, flat, well-lit photo of just the nutrition panel, or enter the numbers yourself.';
+  if(labels.length>good.length)note='I couldn’t read '+(good.length?'one of the labels':'that label')+'. Try again with the nutrition panel filling most of the picture, or enter the numbers yourself.';
   else if(good.length)note='Please compare the numbers with your label before you save.';
   return{items,note}}
 
@@ -236,8 +248,111 @@ const I=[['Greek yogurt with blueberries',['greek yogurt',200],['blueberry',75]]
 function ideas(left,lows,ate=[],turn=0){const R=I.map(([name,...p])=>{const n={};for(const[a,g]of p){const f=byName().get(AL.get(key(a)).d);K.forEach((k,i)=>n[k]=(n[k]||0)+(f.v[i]||0)*g/100)}
     let s=-Math.max(0,n.kcal-Math.max(left.kcal,60))/60;s+=Math.min(n.protein,Math.max(0,left.protein))/12;for(const[k,dv]of lows)s+=Math.min(n[k]/dv,1)*1.2;s-=Math.max(0,n.fat-Math.max(left.fat,3))/10+Math.max(0,n.carbs-Math.max(left.carbs,5))/20;if(ate.some(a=>p.some(q=>toks(a)[0]===toks(q[0])[0])))s-=.8;return{name,n,s,p}}).sort((a,b)=>b.s-a.s).slice(turn%4*3,turn%4*3+3);
   return R.map(r=>{const top=lows.map(([k,dv,l])=>[r.n[k]/dv,l]).filter(x=>x[0]>=.15).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);return`${r.name}: ${r.p.map(q=>q[1]+' g '+q[0]).join(', ')}. About ${Math.round(r.n.kcal)} calories and ${Math.round(r.n.protein)} g protein${top.length?', with '+top.join(' and '):''}.`}).join('\n')}
-root.Food={load,search,amount,split,label,isLabel,solve,pick,ideas,find,_A:A,_names:()=>byName(),K};
+root.Food={load,search,amount,split,label,isLabel,tidy,solve,pick,ideas,find,_A:A,_names:()=>byName(),K};
 })(typeof window==='undefined'?globalThis:window);
+</script>
+<script>
+/* Label photos -> text: find the panel, flatten curve and tilt, drop the ruled lines, read it a few ways and compare. */
+(root=>{
+const err=(code,m)=>Object.assign(new Error(m||code),{code});
+async function load(file){const i=new Image(),u=URL.createObjectURL(file);try{i.src=u;await i.decode()}catch{throw err('image_rejected')}finally{setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  const s=Math.min(1,2600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);
+  const p=x.getImageData(0,0,c.width,c.height).data,d=new Uint8Array(c.width*c.height);for(let k=0;k<d.length;k++)d[k]=(p[k*4]*3+p[k*4+1]*6+p[k*4+2])/10;c.width=c.height=0;return{w:i.naturalWidth&&Math.round(i.naturalWidth*s),h:Math.round(i.naturalHeight*s),d}}
+function turn(g,q){if(!q)return g;const{w,h,d}=g,o=new Uint8Array(w*h);if(q===2){for(let k=0;k<o.length;k++)o[k]=d[o.length-1-k];return{w,h,d:o}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)o[q===1?x*h+(h-1-y):(w-1-x)*h+y]=d[y*w+x];return{w:h,h:w,d:o}}
+function half(g){const w=g.w>>1,h=g.h>>1,d=new Uint8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const a=2*y*g.w+2*x;d[y*w+x]=(g.d[a]+g.d[a+1]+g.d[a+g.w]+g.d[a+g.w+1]+2)>>2}return{w,h,d}}
+/* box = part of g to draw, k = output pixels per source pixel, warp(x,y) = source y for a flat y */
+function draw(g,box,k,warp){let s=1;while(k<=.5&&g.w>400){g=half(g);k*=2;s/=2}const W=Math.max(8,Math.round(box.w*s*k)),H=Math.max(8,Math.round(box.h*s*k)),o=new Uint8Array(W*H),{w,h,d}=g;
+  for(let x=0;x<W;x++){const sx=box.x*s+x/k,X=Math.max(0,Math.min(w-2,sx|0)),fx=Math.max(0,Math.min(1,sx-X)),f=warp?warp(sx/s):null;
+    for(let y=0;y<H;y++){let sy=box.y+y/k/s;if(f)sy=f(sy);sy*=s;const Y=Math.max(0,Math.min(h-2,sy|0)),fy=Math.max(0,Math.min(1,sy-Y)),a=Y*w+X;o[y*W+x]=(d[a]*(1-fx)+d[a+1]*fx)*(1-fy)+(d[a+w]*(1-fx)+d[a+w+1]*fx)*fy}}
+  return{w:W,h:H,d:o}}
+/* brightness relative to the surroundings, so shadows and glare even out */
+function rel(g,R){const{w,h,d}=g,I=new Float64Array((w+1)*(h+1)),o=new Float32Array(w*h);for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=d[y*w+x];I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+r}}
+  for(let y=0;y<h;y++){const t=Math.max(0,y-R),e=Math.min(h,y+R);for(let x=0;x<w;x++){const a=Math.max(0,x-R),b=Math.min(w,x+R);o[y*w+x]=d[y*w+x]/Math.max(12,(I[e*(w+1)+b]-I[t*(w+1)+b]-I[e*(w+1)+a]+I[t*(w+1)+a])/((b-a)*(e-t)))}}return{w,h,d:o}}
+/* brightness against the nearby blank label, so black bars don't wash out the print beside them */
+function paper(g,win,inv){const{w,h}=g,d=inv?g.d.map(v=>255-v):g.d,st=Math.max(6,win/3|0),nx=Math.ceil(w/st)+1,ny=Math.ceil(h/st)+1,B=new Float32Array(nx*ny),H=new Uint16Array(64),o=new Float32Array(w*h),q=Math.max(1,win/22|0);
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){H.fill(0);let n=0;for(let y=Math.max(0,j*st-win/2|0);y<Math.min(h,j*st+win/2);y+=q)for(let x=Math.max(0,i*st-win/2|0);x<Math.min(w,i*st+win/2);x+=q){H[d[y*w+x]>>2]++;n++}let c=0,b=63;for(;b>0;b--){c+=H[b];if(c>n*.2)break}B[j*nx+i]=Math.max(20,b*4+2)}
+  for(let y=0;y<h;y++){const v=y/st,j=v|0,f=v-j;for(let x=0;x<w;x++){const u=x/st,i=u|0,e=u-i,a=j*nx+i;o[y*w+x]=Math.min(1.1,d[y*w+x]/((B[a]*(1-e)+B[a+1]*e)*(1-f)+(B[a+nx]*(1-e)+B[a+nx+1]*e)*f))}}return{w,h,d:o}}
+const bytes=r=>({w:r.w,h:r.h,d:Uint8Array.from(r.d,v=>Math.min(255,v*255))});
+/* lift faint print: stretch each area by how much contrast it has */
+function lift(r,R){const{w,h,d}=r,I=new Float64Array((w+1)*(h+1)),o=new Float32Array(w*h);for(let y=0;y<h;y++){let t=0;for(let x=0;x<w;x++){t+=Math.min(1,(d[y*w+x]-1)**2);I[(y+1)*(w+1)+x+1]=I[y*(w+1)+x+1]+t}}
+  for(let y=0;y<h;y++){const t=Math.max(0,y-R),e=Math.min(h,y+R);for(let x=0;x<w;x++){const a=Math.max(0,x-R),b=Math.min(w,x+R),sd=Math.sqrt((I[e*(w+1)+b]-I[t*(w+1)+b]-I[e*(w+1)+a]+I[t*(w+1)+a])/((b-a)*(e-t)));o[y*w+x]=1+(d[y*w+x]-1)*Math.max(1,Math.min(3,.2/(sd+.01)))}}return{w,h,d:o}}
+function ink(r,inv,lo=.42,gain=2.3){const o=new Uint8Array(r.d.length);for(let i=0;i<o.length;i++){const v=inv?1.75-r.d[i]*.75:r.d[i];o[i]=Math.max(0,Math.min(255,(v-lo)*gain*255))}return{w:r.w,h:r.h,d:o}}
+/* ruled lines confuse the reader: blank any dark run much longer than a letter */
+function unrule(g,len){const{w,h,d}=g,m=new Uint8Array(w*h);for(let y=0;y<h;y++){let s=-1,last=-9;for(let x=0;x<=w;x++){const k=x<w&&d[y*w+x]<150;if(k){if(x-last>3)s=x;last=x}else if(s>=0&&x-last>3||x===w){if(s>=0&&last-s>len)for(let q=s;q<=last;q++)m[y*w+q]=1;s=-1}}}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(m[y*w+x])for(let e=-1;e<=1;e++)if(y+e>=0&&y+e<h)d[(y+e)*w+x]=255;return g}
+/* package edges, barcodes and pictures: drop dark shapes far taller than text */
+function unblob(g,tall){const{w,h,d}=g,seen=new Uint8Array(w*h),q=new Int32Array(w*h);for(let i=0;i<d.length;i++){if(seen[i]||d[i]>140)continue;let a=0,b=0,t=h,e=0;q[b++]=i;seen[i]=1;while(a<b){const c=q[a++],x=c%w,y=(c-x)/w;if(y<t)t=y;if(y>e)e=y;for(const n of[x?c-1:-1,x<w-1?c+1:-1,y?c-w:-1,y<h-1?c+w:-1])if(n>=0&&!seen[n]&&d[n]<=140){seen[n]=1;q[b++]=n}}
+  if(e-t>tall)for(let k=0;k<b;k++){const c=q[k],x=c%w,y=(c-x)/w;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)if(x+u>=0&&x+u<w&&y+v>=0&&y+v<h)d[c+v*w+u]=255}}return g}
+function cut(g,x,y,X,Y){x=Math.max(0,x|0);y=Math.max(0,y|0);X=Math.min(g.w,X|0);Y=Math.min(g.h,Y|0);const w=X-x,h=Y-y;if(w<20||h<10)return null;const d=new Uint8Array(w*h);for(let j=0;j<h;j++)d.set(g.d.subarray((y+j)*g.w+x,(y+j)*g.w+X),j*w);return{w,h,d}}
+const FIELD=[['kcal',/^calories/i],['fat',/^fat/i,/^tota|^tot/i],['satfat',/^sat/i],['sodium',/^sodium/i],['carbs',/^carb/i],['fiber',/^fiber/i],['addsugar',/^inc\w*/i],['protein',/^.?rotein/i],['vitD',/^vit/i],['calcium',/^calcium/i],['iron',/^iron/i],['potassium',/^potas/i],['size',/^serving$/i]];
+function clean(p,lh,inv,lines){let r=paper(p,lh*2.6,inv);if(lines){const b=unblob(unrule(bytes(r),lh*4.5),lh*4.5);for(let i=0;i<b.d.length;i++)if(b.d[i]===255)r.d[i]=1}return ink(lift(r,Math.round(lh*1.4)),0,.45,2.2)}
+function canvas(g,pad=16){const c=document.createElement('canvas');c.width=g.w+2*pad;c.height=g.h+2*pad;const x=c.getContext('2d'),m=x.createImageData(c.width,c.height),p=m.data;p.fill(255);for(let y=0;y<g.h;y++)for(let q=0;q<g.w;q++){const a=((y+pad)*c.width+q+pad)*4;p[a]=p[a+1]=p[a+2]=g.d[y*g.w+q]}x.putImageData(m,0,0);return c}
+
+/* how steep are the rows, everywhere? compare neighbouring narrow columns, then fit a smooth surface */
+function slopes(g,box,lh){const k=Math.min(1,12/lh),r=rel(draw(g,box,k),Math.round(12*2.5)),{w,h,d}=r,S=12,n=Math.floor(w/S),P=[],pts=[];
+  for(let c=0;c<n;c++){const p=new Float32Array(h);for(let y=0;y<h;y++){let t=0;for(let x=c*S;x<c*S+S;x++)t+=Math.max(.3,Math.min(1.5,d[y*w+x]));p[y]=t/S}P.push(p)}
+  const H=40,M=6;for(let c=0;c+1<n;c++)for(let y=H+M;y<h-H-M;y+=14){const a=P[c],b=P[c+1];let ma=0;for(let i=-H;i<=H;i++)ma+=a[y+i];ma/=2*H+1;let va=0;for(let i=-H;i<=H;i++)va+=(a[y+i]-ma)**2;if(va<.35)continue;
+    const C=[];for(let s=-M;s<=M;s++){let mb=0,vb=0,ab=0;for(let i=-H;i<=H;i++)mb+=b[y+i+s];mb/=2*H+1;for(let i=-H;i<=H;i++){const q=b[y+i+s]-mb;vb+=q*q;ab+=(a[y+i]-ma)*q}C.push(ab/Math.sqrt(va*vb+1e-6))}
+    let i=C.indexOf(Math.max(...C));if(C[i]<.55||!i||i===2*M)continue;const q=(C[i-1]-C[i+1])/(2*(C[i-1]-2*C[i]+C[i+1])||1);pts.push([(c+1)*S/w*2-1,y/h*2-1,(i-M+q)/S,C[i]**4])}
+  if(pts.length<12)return null;const B=(x,y)=>[1,x,y,x*y,x*x],m=5;let co=null;
+  for(let it=0;it<8;it++){const A=Array.from({length:m},()=>new Float64Array(m+1));for(const[x,y,v,c]of pts){const b=B(x,y);let z=c;if(co){const e=v-b.reduce((t,q,i)=>t+q*co[i],0),T=it<3?.14:.06;z=Math.abs(e)<T?c*(1-(e/T)**2)**2:0}for(let i=0;i<m;i++){for(let j=0;j<m;j++)A[i][j]+=z*b[i]*b[j];A[i][m]+=z*b[i]*v}}
+    for(let i=0;i<m;i++)A[i][i]+=.02*(i?3:.1)+pts.length*(i?.004:0);for(let i=0;i<m;i++){let p=i;for(let j=i+1;j<m;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];if(Math.abs(A[i][i])<1e-9)return null;for(let j=0;j<m;j++)if(j!==i){const f=A[j][i]/A[i][i];for(let q=i;q<=m;q++)A[j][q]-=f*A[i][q]}}co=A.map((a,i)=>a[m]/a[i])}
+  return(X,Y)=>{const x=Math.max(-1.1,Math.min(1.1,(X-box.x)/box.w*2-1)),y=Math.max(-1.1,Math.min(1.1,(Y-box.y)/box.h*2-1));return Math.max(-.6,Math.min(.6,B(x,y).reduce((t,q,i)=>t+q*co[i],0)))}}
+/* follow the rows out from the middle column */
+function flatten(box,sl){const nx=48,ny=48,G=[],cx=nx/2;for(let j=0;j<=ny;j++){const a=new Float64Array(nx+1),Y=box.y+box.h*j/ny,dx=box.w/nx;a[cx]=Y;for(let i=cx;i<nx;i++)a[i+1]=a[i]+dx*sl(box.x+(i+.5)*dx,a[i]);for(let i=cx;i>0;i--)a[i-1]=a[i]-dx*sl(box.x+(i-.5)*dx,a[i]);G.push(a)}
+  return X=>{const u=Math.max(0,Math.min(nx-1e-6,(X-box.x)/box.w*nx)),i=u|0,f=u-i;return Y=>{const v=Math.max(0,Math.min(ny-1e-6,(Y-box.y)/box.h*ny)),j=v|0,e=v-j;return(G[j][i]*(1-f)+G[j][i+1]*f)*(1-e)+(G[j+1][i]*(1-f)+G[j+1][i+1]*f)*e}}}
+
+const KEYS=/^(nutrition|facts|calories|servings?|container|total|saturated|trans|cholest\w*|sodium|carb\w*|dietary|fiber|sugars|includes|protein|vitamin|calcium|iron|potas\w*|amount|daily|value)\W*$/i;
+const words=data=>(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines.flatMap(l=>l.words)));
+const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
+async function recog(ocr,g,psm,blocks){await ocr.setParameters({tessedit_pageseg_mode:String(psm)});const{data}=await ocr.recognize(canvas(g),{},{text:true,blocks:!!blocks});return data}
+/* label words found in one look at (part of) the photo */
+async function look(ocr,g,box,k,inv,psm,warp){const p=draw(g,box,k,warp),d=await recog(ocr,warp?clean(p,26,inv,1):ink(rel(p,Math.round(p.w/22)+8),inv),psm,true);
+  const f=words(d).filter(w=>KEYS.test(w.text)&&w.confidence>30&&w.text.length>3).map(w=>({t:w.text,x:box.x+(w.bbox.x0-16)/k,y:box.y+(w.bbox.y0-16)/k,X:box.x+(w.bbox.x1-16)/k,Y:box.y+(w.bbox.y1-16)/k}));return{f,text:d.text}}
+function panel(g,f){const lh=med(f.map(w=>w.Y-w.y));let x=1e9,y=1e9,X=0,Y=0;const cx=med(f.map(w=>(w.x+w.X)/2)),cy=med(f.map(w=>(w.y+w.Y)/2));
+  for(const w of f){if(Math.abs((w.x+w.X)/2-cx)>lh*45||Math.abs((w.y+w.Y)/2-cy)>lh*45)continue;x=Math.min(x,w.x);X=Math.max(X,w.X);y=Math.min(y,w.y);Y=Math.max(Y,w.Y)}
+  return{lh,x,y,X,Y}}
+const clip=(g,x,y,X,Y)=>{x=Math.max(0,x);y=Math.max(0,y);return{x,y,w:Math.min(g.w,X)-x,h:Math.min(g.h,Y)-y}};
+root.readLabel=async(file,getOcr,stop=()=>false,trace)=>{
+  const ocr=await getOcr(),halt=()=>{if(stop())throw err('cancelled')},base=await load(file),reads=[],say=(...a)=>trace?.(...a);let best={f:[]};
+  const add=(t,how)=>{const l=Food.label(t);reads.push(l);say('read',how,l,t);return l};
+  // 1. where is the label, and which way up?
+  for(const[q,inv]of[[0,0],[0,1],[1,0],[3,0],[2,0],[1,1],[3,1]]){halt();const g=turn(base,q),k=Math.min(1,1700/Math.max(g.w,g.h)),r=await look(ocr,g,{x:0,y:0,w:g.w,h:g.h},k,inv,q||inv?11:11);r.g=g;r.inv=inv;add(r.text,'look '+q+inv);if(r.f.length>best.f.length)best=r;if(best.f.length>=5)break}
+  if(best.f.length<2){return finish(reads)}
+  let g=best.g;let{lh,x,y,X,Y}=panel(g,best.f),box=clip(g,x-lh*5,y-lh*4,X+lh*10,Y+lh*8),warp=null;
+  // 2. flatten it, look again for words the curve was hiding, and flatten the full panel
+  for(let i=0;i<2;i++){halt();const sl=slopes(g,box,lh);warp=sl&&flatten(box,sl);const k=Math.min(2.4,26/lh,2000/box.w),r=await look(ocr,g,box,k,best.inv,11,warp);add(r.text,'flat '+i);if(r.f.length<3)break;
+    const f=r.f.map(w=>{if(!warp)return w;const a=warp((w.x+w.X)/2);return{...w,y:a(w.y),Y:a(w.Y)}}),p=panel(g,f);lh=p.lh;const n=clip(g,Math.min(p.x,x)-lh*3,Math.min(p.y,y)-lh*3,Math.max(p.X,X)+lh*(i?7:9),Math.max(p.Y,Y)+lh*(i?4:9));x=Math.min(x,p.x);y=Math.min(y,p.y);X=Math.max(X,p.X);Y=Math.max(Y,p.Y);
+    const same=Math.abs(n.w-box.w)+Math.abs(n.h-box.h)<lh*4;box=n;if(same&&i)break}
+  for(let i=0;i<3;i++){const sl=slopes(g,box,lh);if(!sl)break;const k=i?1:Math.min(3.2,40/lh,2600/box.w,3200/box.h);g=draw(g,box,k,flatten(box,sl));lh*=k;box={x:0,y:0,w:g.w,h:g.h}}
+  warp=null;
+  // 3. read it a few ways until the numbers agree
+  const spots={},mark=(d,k)=>{for(const l of(d.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)))l.words.forEach((w,i)=>{for(const[f,re,prev]of FIELD)if(re.test(w.text.replace(/^\W+/,''))){const o=prev?l.words[i-1]:w;if(prev&&!(o&&prev.test(o.text)))continue;if(f==='size'&&!/^si/i.test(l.words[i+1]?.text||''))continue;(spots[f]??=[]).push({x:(o.bbox.x0-16)/k,y:((w.bbox.y0+w.bbox.y1)/2-16)/k,h:(w.bbox.y1-w.bbox.y0)/k})}})};
+  const page=(cap,lines)=>{const k=Math.min(1.6,cap/lh,2600/box.w,3200/box.h),n=clean(draw(g,box,k,warp),lh*k,best.inv,lines);return{k,n}};
+  const full=async(cap,psm,lines)=>{halt();const{k,n}=page(cap,lines);say('img',n);const d=await recog(ocr,n,psm,true);mark(d,k);add(d.text,[cap,psm,lines].join())};
+  await full(30,6,1);if(done(vote(reads)))return finish(reads);await full(30,11,1);await full(40,4,1);
+  // one close look at each number still in doubt, on its own strip
+  for(const cap of[36,28]){let v=vote(reads);if(done(v))break;const{k,n}=page(cap,1),at={};for(const f in spots){const a=spots[f];at[f]={x:med(a.map(q=>q.x)),y:med(a.map(q=>q.y)),h:med(a.map(q=>q.h))}}
+    for(const f in at){if(f!=='size'&&v.sure[f]>=3||f==='size'&&v.size&&v.house)continue;halt();const a=at[f],big=f==='kcal'?1.5:.85;let end=a.x+lh*(f==='size'?16:13);for(const o in at)if(o!==f&&Math.abs(at[o].y-a.y)<lh*(f==='kcal'?2:.7)&&at[o].x>a.x+lh*2)end=Math.min(end,at[o].x-lh*.3);
+      const c=cut(n,(a.x-lh*.35)*k,(a.y-lh*big)*k,end*k,(a.y+lh*big)*k);if(!c)continue;const d=await recog(ocr,c,f==='size'||f==='kcal'?6:7);if(f==='size')add(d.text,'strip size');else{const l=Food.label(d.text),o={n:{},q:{}};if(f in l.n){o.n[f]=l.n[f];o.q[f]=(l.q[f]??1)*1.2}reads.push(o);say('read','strip '+f,l,d.text)}}}
+  if(!done(vote(reads))){await full(30,6,0);await full(22,6,1)}
+  return finish(reads)};
+const fits=(k,p,c,f)=>Math.abs(p*4+c*4+f*9-k)<=Math.max(18,k*.17);
+/* each read votes; a number that agrees with its printed % counts for more */
+function vote(reads){const V={},out={n:{},sure:{}};for(const l of reads)for(const k in l.n){const m=V[k]??=new Map(),w=l.q?.[k]??1;m.set(l.n[k],(m.get(l.n[k])||0)+w)}
+  // calories can't be far below what the protein, carbs and fat add up to
+  if(V.kcal){const hi=k=>{const a=[...V[k]||[]].sort((a,b)=>b[1]-a[1])[0];return a&&a[1]>=2?a[0]:0},low=(hi('protein')*4+hi('carbs')*4+hi('fat')*9)*.7-12;for(const v of[...V.kcal.keys()])if(v<low)V.kcal.delete(v);if(!V.kcal.size)delete V.kcal}
+  const top=k=>[...V[k]||[]].sort((a,b)=>b[1]-a[1]);for(const k in V){const t=top(k);out.n[k]=t[0][0];out.sure[k]=t[0][1]-(t[1]?.[1]||0)}
+  // calories have to match protein, carbs and fat: use that to settle close calls
+  if(V.kcal&&V.protein&&V.carbs&&V.fat&&!fits(out.n.kcal,out.n.protein,out.n.carbs,out.n.fat)){let b=null;for(const a of top('kcal').slice(0,4))for(const p of top('protein').slice(0,4))for(const c of top('carbs').slice(0,4))for(const f of top('fat').slice(0,4)){if(!fits(a[0],p[0],c[0],f[0]))continue;const s=a[1]+p[1]+c[1]+f[1];if(!b||s>b.s)b={s,v:[a[0],p[0],c[0],f[0]]}}if(b)[out.n.kcal,out.n.protein,out.n.carbs,out.n.fat]=b.v}
+  const S=new Map(),U=new Map();for(const l of reads){if(l.size){const k=l.size+l.unit;S.set(k,[(S.get(k)?.[0]||0)+1,l])}if(l.house){const k=l.house.q+l.house.u+(l.house.food||'').split(' ')[0].toLowerCase();U.set(k,[(U.get(k)?.[0]||0)+(l.house.u||l.house.food?1:.3),l])}}
+  const s=[...S.values()].sort((a,b)=>b[0]-a[0])[0],u=[...U.values()].sort((a,b)=>b[0]-a[0])[0];if(s){out.size=s[1].size;out.unit=s[1].unit}if(u)out.house=u[1].house;out.reads=reads.length;return out}
+const M4=['kcal','protein','carbs','fat'];
+const done=o=>M4.every(k=>k in o.n&&o.sure[k]>=2)&&fits(o.n.kcal,o.n.protein,o.n.carbs,o.n.fat)&&!!o.size&&['satfat','sodium','fiber','calcium','iron','potassium'].filter(k=>k in o.n&&o.sure[k]>=1).length>=5;
+function finish(reads){const o=vote(reads);o.found=Object.keys(o.n).length;return o}
+root.readLabel.vote=vote;
+})(window);
 </script>
 <script>
 /* Stands in for Claude's storage and reader: the log lives in this phone's own storage, labels are read here. */
@@ -260,19 +375,9 @@ navigator.storage?.persist?.().catch(()=>{});
 let foods;const ready=()=>foods??=fetch('foods.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(Food.load).catch(e=>{foods=null;throw err('offline')});
 let ocr;const reader=()=>ocr??=(async()=>{if(!window.Tesseract)await new Promise((y,n)=>{const s=document.createElement('script');s.src='vendor/tesseract.min.js';s.onload=y;s.onerror=()=>n(err('offline'));document.head.append(s)});
   const u=p=>new URL(p,location.href).href;const w=await Tesseract.createWorker('eng',1,{workerPath:u('vendor/worker.min.js'),corePath:u('vendor/core'),langPath:u('vendor/lang'),workerBlobURL:false});await w.setParameters({preserve_interword_spaces:'0'});return w})().catch(e=>{ocr=null;throw e.code?e:err('offline')});
-async function draw(file,w,mode){const i=new Image(),u=URL.createObjectURL(file);try{i.src=u;await i.decode()}catch{throw err('image_rejected')}finally{URL.revokeObjectURL(u)}
-  const s=Math.min(w/Math.min(i.naturalWidth,i.naturalHeight),3),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*s);c.height=Math.round(i.naturalHeight*s);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0,c.width,c.height);
-  const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height,g=new Uint8Array(W*H);for(let k=0;k<g.length;k++)g[k]=(p[k*4]*3+p[k*4+1]*6+p[k*4+2])/10;
-  // even out shadows: compare each spot with the average brightness around it
-  const I=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let q=0;q<W;q++){r+=g[y*W+q];I[(y+1)*(W+1)+q+1]=I[y*(W+1)+q+1]+r}}
-  const R=Math.round(W/14);for(let y=0;y<H;y++)for(let q=0;q<W;q++){const a=Math.max(0,q-R),b=Math.min(W,q+R),t=Math.max(0,y-R),e=Math.min(H,y+R),m=(I[e*(W+1)+b]-I[t*(W+1)+b]-I[e*(W+1)+a]+I[t*(W+1)+a])/((b-a)*(e-t));let v=g[y*W+q]/Math.max(m,20);if(mode==='dark')v=2-v;v=Math.max(0,Math.min(255,(v-.45)*400));const k=(y*W+q)*4;p[k]=p[k+1]=p[k+2]=v}
-  x.putImageData(d,0,0);return c}
-async function readLabel(file,stop){let best=null;for(const[w,m,psm]of[[1300,'',6],[1300,'',4],[1800,'',6],[1300,'dark',6]]){if(stop())throw err('cancelled');const c=await draw(file,w,m),k=await reader();await k.setParameters({tessedit_pageseg_mode:String(psm)});const{data}=await k.recognize(c);const l=Food.label(data.text);l.text=data.text;
-    if(!best)best=l;else{const[a,b]=(l.ok&&!best.ok)||(l.ok===best.ok&&l.found>best.found)?[l,best]:[best,l];for(const x in b.n)if(!(x in a.n))a.n[x]=b.n[x];a.size||=b.size;a.unit||=b.unit;a.house||=b.house;a.missing=a.missing.filter(x=>!(x in a.n));a.found=Math.max(a.found,b.found);best=a}
-    if(best.ok&&!best.missing.length&&best.size&&best.found>=7&&Math.abs(best.n.protein*4+best.n.carbs*4+best.n.fat*9-best.n.kcal)<Math.max(25,best.n.kcal*.2))break}
-  return best}
+const readOne=async(f,stop)=>Food.tidy(await readLabel(f,reader,stop,window.trace));
 const sample=async()=>{throw err('failed')};
-sample.json=async(p,o={})=>{let off=false;o.signal?.addEventListener('abort',()=>off=true);const work=(async()=>{await ready();const L=[];for(const f of o.images||[])L.push(await readLabel(f,()=>off));window.lastLabels=L;return Food.solve(p,L)})();
+sample.json=async(p,o={})=>{let off=false;o.signal?.addEventListener('abort',()=>off=true);const work=(async()=>{await ready();const L=[];for(const f of o.images||[])L.push(await readOne(f,()=>off));window.lastLabels=L;return Food.solve(p,L)})();
   return Promise.race([work,new Promise((_,n)=>o.signal?.addEventListener('abort',()=>n(err('cancelled'))))])};
 sample.limits=async()=>({images:{maxCount:5,maxInputBytes:4e7,mediaTypes:['image/*']}});
 window.claude={use:async n=>({db,user:{id:async()=>'me'},sample})[n]??null,hot:{snapshot(){}}};
@@ -432,7 +537,7 @@ function drawDlg(){const D=draft;if(!D)return;const ed=!!D.edit,R=ed||D.items.le
   $('dlg').innerHTML=`<div class="row sp"><h2 id="dt">${ed?'Edit <em>food</em>':D.items.length?'Check <em>and save</em>':'What did <em>you eat?</em>'}</h2><button class="plain" id="x" aria-label="Close">Close</button></div>
 <div class="seg" style="margin:10px 0 14px">${MEALS.map((m,i)=>`<label style="--k:${m[2]}"><input type="radio" name="dm" id="dm-${i}" value="${m[0]}" ${D.meal===m[0]?'checked':''}><span>${m[1]}</span></label>`).join('')}</div>
 ${ed||D.items.length?'':`<label>Food and how much<textarea id="dtext" maxlength="3000" placeholder="6 oz grilled chicken, 1 cup rice, 1 tablespoon olive oil">${esc(D.text)}</textarea></label>
-${img?`<label class="drop" style="margin-top:12px">Add a photo of the nutrition label<input type="file" id="dfile" accept="${esc(img.mediaTypes.join(','))}" multiple></label><p class="small soft" style="margin-top:6px">Fill the frame with the nutrition panel, flat and well lit. Then type the food and how much you ate, such as peanut butter, 2 tablespoons.</p><div class="ph">${photos.map((p,i)=>`<button data-rmph="${i}" aria-label="Remove photo ${i+1}"><img src="${p.url}" alt=""></button>`).join('')}</div>`:''}
+${img?`<label class="drop" style="margin-top:12px">Add photos of the nutrition label<input type="file" id="dfile" accept="${esc(img.mediaTypes.join(','))}" multiple></label><p class="small soft" style="margin-top:6px">Then type the food and how much you ate, such as peanut butter, 2 tablespoons. If the label wraps around the package, add two photos, one from each side.</p><div class="ph">${photos.map((p,i)=>`<button data-rmph="${i}" aria-label="Remove photo ${i+1}"><img src="${p.url}" alt=""></button>`).join('')}</div>`:''}
 ${ai?'':'<p class="small soft" style="margin-top:8px">Enter the numbers from the label yourself.</p>'}
 <p class="err" role="alert" style="margin-top:10px">${esc(D.err)}</p>
 <div class="row" style="margin-top:8px">${ai?`<button class="go" id="work" ${busy==='work'?'disabled':''}>${busy==='work'?'Working it out…':'Work out nutrition'}</button>`:''}${busy==='work'?'<button id="stop">Stop</button>':'<button id="manual">Enter numbers myself</button>'}</div>
