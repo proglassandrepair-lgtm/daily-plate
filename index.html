@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:;script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' blob:;style-src 'self' 'unsafe-inline';connect-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:;script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval' blob:;style-src 'self' 'unsafe-inline';connect-src 'self' data: blob: https://api.github.com">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daily plate"><meta name="theme-color" content="#f7f1e6"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <title>Daily plate</title>
 
@@ -458,9 +458,9 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{throw err(
 const merge=(a,b)=>{const o={...a};for(const k in b){const v=b[k];if(v===null)delete o[k];else if(v&&typeof v==='object'&&!Array.isArray(v))o[k]=merge(o[k]&&typeof o[k]==='object'?o[k]:{},v);else o[k]=v}return o};
 const snap=(id,d)=>({id,exists:d!=null,data:()=>clone(d??undefined),metadata:{fromCache:false}});
 const watch=(get,cb)=>{const f=()=>cb(get());subs.add(f);setTimeout(f,0);return()=>subs.delete(f)};
-const put=(d,v)=>{const old=S.days[d];S.days[d]=v;try{save()}catch(e){if(old)S.days[d]=old;else delete S.days[d];throw e}};
+const put=(d,v)=>{const old=S.days[d];S.days[d]=v;try{save()}catch(e){if(old)S.days[d]=old;else delete S.days[d];throw e}window.Sync?.food('food:'+d)};
 const day=d=>({get:async()=>snap(d,S.days[d]),set:async v=>put(d,merge({},v)),update:async p=>{if(!S.days[d])throw err('invalid_argument');put(d,merge(S.days[d],p))},onSnapshot:cb=>watch(()=>snap(d,S.days[d]),cb)});
-const db={doc:()=>({get:async()=>snap('profile',S.profile),set:async v=>{const o=S.profile;S.profile=clone(v);try{save()}catch(e){S.profile=o;throw e}},onSnapshot:cb=>watch(()=>snap('profile',S.profile),cb)}),
+const db={doc:()=>({get:async()=>snap('profile',S.profile),set:async v=>{const o=S.profile;S.profile=clone(v);try{save()}catch(e){S.profile=o;throw e}window.Sync?.food('plan:me')},onSnapshot:cb=>watch(()=>snap('profile',S.profile),cb)}),
   collection:()=>{let from='',max=130;const q={doc:day,where:(f,o,v)=>{from=v;return q},orderBy:()=>q,limit:n=>{max=n;return q},onSnapshot:cb=>watch(()=>{const docs=Object.keys(S.days).filter(d=>d>=from).sort().reverse().slice(0,max).map(d=>snap(d,S.days[d]));return{docs,empty:!docs.length,metadata:{fromCache:false}}},cb)};return q}};
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=JSON.parse(e.newValue);poke()}});
 navigator.storage?.persist?.().catch(()=>{});
@@ -476,6 +476,8 @@ sample.limits=async()=>({images:{maxCount:5,maxInputBytes:4e7,mediaTypes:['image
 window.claude={use:async n=>({db,user:{id:async()=>'me'},sample})[n]??null,hot:{snapshot(){}}};
 
 window.Phone={ready,home:navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,ios:/iPhone|iPad/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,
+  food:()=>S,
+  setFood(a){const o=S;S={...S,days:{...S.days}};for(const r of a)if(r.id==='plan:me')S.profile=r.d;else S.days[r.id.slice(5)]=r.d;try{save()}catch(e){S=o;throw e}},
   count:()=>Object.keys(S.days).length,
   async backup(){const f=new File([JSON.stringify({app:'daily-plate',v:2,life:await window.Life?.dump(),saved:new Date().toISOString(),profile:S.profile,days:S.days})],'daily-plate-backup.json',{type:'application/json'});
     if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return'Backup ready'}catch(e){if(e.name==='AbortError')return''}}
@@ -483,7 +485,7 @@ window.Phone={ready,home:navigator.standalone===true||matchMedia('(display-mode:
   async restore(file){let d;try{d=JSON.parse(await file.text())}catch{throw Error('That file isn’t a Daily plate backup.')}
     if(d?.app!=='daily-plate'||typeof d.days!=='object'||!d.days||Object.keys(d.days).some(k=>!/^\d{4}-\d\d-\d\d$/.test(k)))throw Error('That file isn’t a Daily plate backup.');
     if(d.life&&!Life.check(d.life))throw Error('That file isn’t a Daily plate backup.');
-    const o=S;S={profile:d.profile||S.profile,days:{...S.days,...d.days}};try{save()}catch(e){S=o;throw Error('There isn’t enough room on this phone to restore it.')}if(d.life)try{await Life.merge(d.life)}catch{throw Error('Your food log came back, but there isn’t enough room for the other tabs.')}return Object.keys(d.days).length}};
+    const o=S;S={profile:d.profile||S.profile,days:{...S.days,...d.days}};try{save()}catch(e){S=o;throw Error('There isn’t enough room on this phone to restore it.')}for(const k in d.days)window.Sync?.food('food:'+k);if(d.profile)window.Sync?.food('plan:me');if(d.life)try{await Life.merge(d.life)}catch{throw Error('Your food log came back, but there isn’t enough room for the other tabs.')}return Object.keys(d.days).length}};
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimeout(()=>ready().catch(()=>{}),400);
 })();
@@ -737,11 +739,11 @@ let R=new Map(),dbp;const open=()=>dbp??=new Promise((y,n)=>{const q=indexedDB.o
 const tx=async(mode,f)=>{const run=async()=>{const d=await open();return new Promise((y,n)=>{const t=d.transaction('r',mode),r=f(t.objectStore('r'));t.oncomplete=()=>y(r?.result);t.onerror=t.onabort=()=>n(t.error)})};try{return await run()}catch(e){if(e?.name!=='InvalidStateError')throw e;dbp=null;return run()}};
 const isInk=id=>id.startsWith('ink:');
 function toast(t,label,fn){const e=$('toast');e.textContent=t;e.hidden=false;if(fn){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{e.hidden=true;fn()};e.append(b)}else e.style.paddingRight='18px';clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,fn?7000:3500)}
-async function put(o){o={...o,u:Date.now()};if(!isInk(o.id))R.set(o.id,o);try{await tx('readwrite',s=>s.put(o))}catch(e){toast(e?.name==='QuotaExceededError'?'This device is out of space, so that did not save.':'That did not save. Close the app, open it again and retry.');throw e}return o}
+async function put(o){o={...o,u:Date.now()};if(!isInk(o.id))R.set(o.id,o);touch(o.id);try{await tx('readwrite',s=>s.put(o))}catch(e){toast(e?.name==='QuotaExceededError'?'This device is out of space, so that did not save.':'That did not save. Close the app, open it again and retry.');throw e}return o}
 const set=(id,p)=>put({...(R.get(id)||{id}),...p}).catch(()=>{}),get=id=>{const r=R.get(id);return r&&!r.del?r:null},all=p=>[...R.values()].filter(r=>r.id.startsWith(p)&&!r.del);
-window.Life={dump:()=>tx('readonly',s=>s.getAll()),
+window.Life={dump:async()=>(await tx('readonly',s=>s.getAll())).filter(r=>!/^(base|pend|sync):/.test(r.id)),
   check:a=>Array.isArray(a)&&a.every(r=>r&&typeof r.id==='string'&&/^(todo|water|prays|ath|dhk|note|jr|ink|set):[\w-]+$/.test(r.id)&&typeof r.u==='number'),
-  async merge(a){const have=new Map((await this.dump()).map(r=>[r.id,r.u]));const n=a.filter(r=>!(have.get(r.id)>=r.u));await tx('readwrite',s=>{for(const r of n)s.put(r)});for(const r of n)if(!isInk(r.id))R.set(r.id,r);render();return n.length}};
+  async merge(a){const have=new Map((await this.dump()).map(r=>[r.id,r.u]));const n=a.filter(r=>!(have.get(r.id)>=r.u));await tx('readwrite',s=>{for(const r of n)s.put(r)});for(const r of n){if(!isInk(r.id))R.set(r.id,r);touch(r.id)}render();return n.length}};
 
 /* ---- tabs ---- */
 const I={home:'<path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1z"/>',food:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/>',todo:'<path d="m4 7 1.6 1.6L8.5 5.500M4 16l1.6 1.6 2.9-3.100M12.5 7H20M12.5 16H20"/>',water:'<path d="M12 4c3.5 4 5.7 6.9 5.7 9.900a5.7 5.7 0 0 1-11.4 0C6.3 10.9 8.5 8 12 4z"/>',prayer:'<path d="M12 21c-3.6 0-6-2.3-6-5.400C6 11.5 10.5 9.5 12 3c1.5 6.5 6 8.5 6 12.6 0 3.1-2.4 5.4-6 5.400z"/><path d="M12 21c-1.5 0-2.5-1.1-2.5-2.500S11.3 16 12 14c.7 2 2.5 3.1 2.5 4.500S13.5 21 12 21z"/>',notes:'<path d="M6 4h12v11l-5 5H6zM13 20v-5h5M9 8.500h6M9 12h4"/>',journal:'<path d="m5 19 1-4L16.5 4.500l3 3L9 18z M14 7l3 3"/>'};
@@ -757,7 +759,7 @@ const wrap=(k,s)=>`<div class="band k-${k}"><div class="in" style="max-width:860
 const goal=()=>get('set:water')?.goal||64,drunk=d=>(get('water:'+d)?.sips||[]).reduce((a,b)=>a+b,0),oz=x=>(+x.toFixed(1)).toLocaleString('en-US');
 const todos=()=>all('todo:').sort((a,b)=>a.at-b.at),live=r=>r.text?.trim()||r.title?.trim()||r.pages?.length;
 const V={
-home(){const h=new Date().getHours(),f=window.Plate?.today(),t=todos().filter(x=>!x.done&&!x.later),T=today(),w=drunk(T),nx=nextP(),pd=prayed(T).length,j=get('jr:'+T),n=all('note:').filter(live).sort((a,b)=>b.u-a.u)[0];
+home(){if(sub==='sync')return vSync();const h=new Date().getHours(),f=window.Plate?.today(),t=todos().filter(x=>!x.done&&!x.later),T=today(),w=drunk(T),nx=nextP(),pd=prayed(T).length,j=get('jr:'+T),n=all('note:').filter(live).sort((a,b)=>b.u-a.u)[0];
   const tile=(k,ti,body,c='')=>`<button class="tile k-${k} ${c}" data-go="${k}"><h2>${ti}</h2><div>${body}</div></button>`;
   return head('home',h<5?'Good <em>night</em>':h<12?'Good <em>morning</em>':h<18?'Good <em>afternoon</em>':'Good <em>evening</em>',nice(T,{weekday:'long',month:'long',day:'numeric'}))+
   `<div class="band"><div class="in">${window.Phone?.ios&&!Phone.home?'<div class="addhome"><b>Add this to your home screen first.</b> Tap Share, then Add to Home Screen, and open it from the new icon. The icon keeps its own data.</div>':''}<div class="tiles">
@@ -767,7 +769,7 @@ home(){const h=new Date().getHours(),f=window.Plate?.today(),t=todos().filter(x=
   ${tile('todo','To-do',t.length?t.slice(0,3).map(x=>`<small>○ ${esc(x.text)}</small>`).join('')+(t.length>3?`<small>and ${t.length-3} more</small>`:''):'<small>Nothing left for today</small>','w2')}
   ${tile('journal','Journal',`<small>${j&&live(j)?esc((j.text||'You wrote by hand today').slice(0,70)):'Write about today'}</small>`)}
   ${tile('notes','Notes',`<small>${n?esc((n.title||n.text||'Handwritten note').slice(0,70)):'Write your first note'}</small>`)}
-  </div><section class="keep"><h2>Keep <em>everything safe</em></h2><p class="small" style="margin:8px 0 14px">All your tabs are saved only on this device. Save a backup now and then, for example to Files. Deleting the app’s icon can delete everything.</p><div class="row"><button id="backup">Save a backup</button><label class="btn">Restore a backup<input type="file" id="restore" accept=".json,application/json"></label></div></section></div></div>`},
+  </div><section class="keep"><h2>Keep <em>everything safe</em></h2><p class="small" style="margin:8px 0 14px">${SS?`<span id="syncst">${stLine()}</span> Your iPhone and iPad share one scrambled copy in your private storage.`:'All your tabs are saved only on this device. Save a backup now and then, for example to Files. Deleting the app’s icon can delete everything.'}</p><div class="row" style="margin-bottom:10px"><button class="go" data-sub="sync">${SS?'Sync settings':'Sync my iPhone and iPad'}</button></div><div class="row"><button id="backup">Save a backup</button><label class="btn">Restore a backup<input type="file" id="restore" accept=".json,application/json"></label></div></section></div></div>`},
 todo(){const a=todos(),li=x=>editing===x.id?`<form class="addr" data-edit="${x.id}"><input id="etx" value="${esc(x.text)}" maxlength="300" aria-label="To-do"><button class="go">Save</button></form><div class="row" style="margin:8px 0 12px"><button data-later="${x.id}">${x.later?'Move to today':'Move to later'}</button><button data-del="${x.id}">Delete</button></div>`:`<div class="li ${x.done?'done':''}"><button class="ck" data-done="${x.id}" aria-pressed="${!!x.done}" aria-label="Done: ${esc(x.text)}"><i>${x.done?'✓':''}</i></button><button class="tx" data-open="${x.id}">${esc(x.text)}</button></div>`;
   const now=a.filter(x=>!x.later&&(!x.done||x.done===today())).sort((p,q)=>!!p.done-!!q.done),later=a.filter(x=>x.later&&!x.done),old=a.filter(x=>x.done&&(x.done!==today()||x.later)).sort((p,q)=>q.done<p.done?-1:1).slice(0,60),left=now.filter(x=>!x.done).length;
   return head('todo',left?`${left} <em>to do</em>`:now.length?'All <em>done</em>':'To <em>do</em>',left||!now.length?'':'Nothing left for today.')+wrap('todo',`<form class="addr" id="tadd"><input id="tnew" maxlength="300" placeholder="Add something to do" aria-label="Add something to do" enterkeyhint="done"><button class="go">Add</button></form>
@@ -1022,6 +1024,7 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=f.id;
   if(id==='tadd'){const i=$('tnew'),t=i.value.trim();if(!t)return;set('todo:'+uid(),{text:t,at:Date.now()});render();$(i.id).focus()}
   else if(f.dataset.edit){const t=$('etx').value.trim();if(t)set(f.dataset.edit,{text:t});editing=null;render()}
   else if(id==='dgoal'){const v=Math.round(num($('dg').value));if(v<1||v>100000)return toast('Pick a goal of 1 or more.');set('set:dhk',{[sub]:v});render();toast('Goal saved')}
+  else if(id==='sform')sPaste();
   else if(id==='vform'){const v=$('vurl').value.trim(),u=v&&yt(v);if(v&&!u)return toast('That is not a YouTube link. Copy it from YouTube with Share.');set('set:dhk',{['v'+sub]:u||''});vedit=false;render();toast(v?'Video saved':'Back to the first video')}
   else if(id==='wadd'){const v=num($('wnew').value);if(!v||v>200)return toast('Enter the ounces, up to 200.');sip(v)}
   else if(id==='wgoal'){const v=num($('wg').value);if(v<8||v>300)return toast('Pick a goal from 8 to 300 oz.');set('set:water',{goal:v});render();toast('Goal saved')}});
@@ -1033,7 +1036,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.cl
   else if(d.open){editing=d.open;render()}else if(d.later){set(d.later,{later:!get(d.later).later,done:null});editing=null;render()}
   else if(d.del){const id=d.del;flush();const was=get(id);editing=null;note=null;if(was){set(id,{del:1});toast('Deleted','Undo',()=>{set(id,{del:0});render()})}render()}
   else if(d.sip)sip(+d.sip);else if(b.id==='unsip'){set('water:'+day,{sips:get('water:'+day).sips.slice(0,-1)});redrop()}
-  else if('sub'in d){$('toast').hidden=true;vedit=false;sub=d.sub||null;render();scrollTo(0,0)}else if(d.say)say(+d.say);else if(d.sayall)say(+d.sayall,true);else if(d.tap)tap(d.tap,1);else if(d.untap)tap(d.untap,-1);else if(d.ph){set('set:dhk',{ph:d.ph});render()}else if(d.city)place(CITY[+d.city]);else if(b.id==='here')here(b);else if(b.id==='vedit'){vedit=!vedit;render();if(vedit)$('vurl').focus()}else if(b.id==='amean'){set('set:dhk',{plain:get('set:dhk')?.plain===1?0:1});render()}
+  else if('sub'in d){$('toast').hidden=true;vedit=false;sub=d.sub||null;render();scrollTo(0,0)}else if(d.say)say(+d.say);else if(d.sayall)say(+d.sayall,true);else if(d.tap)tap(d.tap,1);else if(d.untap)tap(d.untap,-1);else if(d.ph){set('set:dhk',{ph:d.ph});render()}else if(d.city)place(CITY[+d.city]);else if(b.id==='here')here(b);else if(b.id==='snow')sync(true).then(()=>show());else if(b.id==='scode')sCode();else if(b.id==='soff')disconnect().then(()=>{render();toast('Sync is off on this device')});else if(b.id==='vedit'){vedit=!vedit;render();if(vedit)$('vurl').focus()}else if(b.id==='amean'){set('set:dhk',{plain:get('set:dhk')?.plain===1?0:1});render()}
   else if(d.pray)pray(d.pray);else if(d.pv){pv=d.pv;render()}else if(d.span)span(+d.span);else if(d.walk){day=d.walk;pv='day';render();scrollTo(0,0)}
   else if(b.id==='nnew'){note=uid();render();scrollTo(0,0);root.querySelector('[data-f=text]').focus()}else if(d.note){note=d.note;render();scrollTo(0,0)}else if(b.id==='nback'){flush();note=null;render();scrollTo(0,0)}
   else if(d.jr){flush();day=d.jr;render();scrollTo(0,0)}
@@ -1073,13 +1076,131 @@ function pad(el,rec){const undo=[],redo=[],P=[];let off=false;
     const end=e=>{if(e.pointerId!==pid)return;pid=null;if(gone){if(gone.x.length){undo.push({p:pg,x:gone.x,i:gone.i});redo.length=0;pg.save()}gone=null}else if(cur){const s=cur;cur=null;pg.s.push(s);undo.push({p:pg,x:[s],i:[pg.s.length-1],add:1});redo.length=0;pg.save()}pg.draw();bar()};
     c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
     rm.onclick=async()=>{const i=P.indexOf(pg);const old=get(rec)?.pages||[];P.splice(i,1);box.remove();await set(rec,{pages:old.filter(q=>q!==id)});bar();toast('Page removed','Undo',async()=>{await set(rec,{pages:[...(get(rec)?.pages||[]).slice(0,i),id,...(get(rec)?.pages||[]).slice(i)]});render()})};
-    pg.stop=()=>{io.disconnect();ro.disconnect();size(false)};P.push(pg);return pg}
+    pg.drawing=()=>pid!==null;pg.stop=()=>{io.disconnect();ro.disconnect();size(false)};P.push(pg);return pg}
   add.onclick=async()=>{flush();const id=uid();const pg=page(id,[],true);bar();await put({id:'ink:'+id,s:[]}).catch(()=>{});await set(rec,{pages:[...(get(rec)?.pages||[]),id]});pg.box.scrollIntoView({behavior:'smooth',block:'center'})};
   bar();(async()=>{for(const id of get(rec)?.pages||[]){if(off)return;const pg=page(id,[],false);bar();try{const r=await tx('readonly',s=>s.get('ink:'+id));pg.s=r?.s||[];pg.ok=true;pg.draw()}catch{toast('A handwritten page did not open. Close the app and open it again.')}}})();
-  return{stop(){off=true;for(const p of P)p.stop()}}}
+  return{pages:P,stop(){off=true;for(const p of P)p.stop()}}}
+
+/* Sync between this person's own devices, through their own private GitHub repository.
+   Everything is scrambled here first (AES-GCM, key made on the first device), so GitHub only holds unreadable files.
+   Runs inside life.js. Records kept next to the others: sync:state, base:ID (last version both sides agreed on), pend:PATH (a save on its way). */
+const REPO='daily-plate-data',OWNER=location.hostname.split('.')[0],API='https://api.github.com/repos/'+OWNER+'/'+REPO;
+const NEWREPO='https://github.com/new?name='+REPO+'&visibility=private&description=Scrambled+storage+for+my+daily+app',NEWKEY='https://github.com/settings/personal-access-tokens/new?name=Daily+plate+sync&description=Lets+my+daily+app+save+to+'+REPO+'&expires_in=none&contents=write';
+let SS=null,BASE=new Map(),PEND=new Map(),dirty=new Set(),inkAt=new Map(),etag='',busyS=null,stT=null,stErr='',stale=false,fails=0,CK=null,PATHS=new Map();
+/* --- merging two versions of the same record, using the last version both knew --- */
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined&&k!=='u'&&!(k==='del'&&!v[k])).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join()+'}':JSON.stringify(v)??'null',same=(a,b)=>canon(a)===canon(b);
+const isO=v=>v&&typeof v==='object'&&!Array.isArray(v);
+/* sips can repeat, so they add up. Every other list holds different things, so each is kept once. */
+function mArr(b,l,n,many){const cnt=a=>{const m=new Map();for(const x of a){const k=canon(x);m.set(k,(m.get(k)||0)+1)}return m},B=b?cnt(b):null,L=cnt(l),N=cnt(n),mine=new Map(),out=[];for(const x of l){const k=canon(x);mine.has(k)?mine.get(k).push(x):mine.set(k,[x])}
+  const want=k=>{const x=N.get(k)||0,y=L.get(k)||0,z=B?.get(k)||0;return!B?Math.max(x,y):many?Math.max(0,x+y-z):z&&!(x&&y)?0:1},used=new Map();
+  for(const x of[...n,...l]){const k=canon(x),u=used.get(k)||0;if(u<want(k)){used.set(k,u+1);out.push(mine.get(k)?.shift()??x)}}return out}
+function mText(b,l,n){const S=t=>String(t??'').split('\n');if(l==null||l==='')return b?n:n??l;if(n==null||n==='')return l;
+  const ends=(a,x)=>{let p=0,s=0;while(p<a.length&&p<x.length&&a[p]===x[p])p++;while(s<a.length-p&&s<x.length-p&&a[a.length-1-s]===x[x.length-1-s])s++;return[p,s]};
+  const L=S(l),N=S(n);if(b!=null){const B=S(b),[p1,s1]=ends(B,L),[p2,s2]=ends(B,N),e1=B.length-s1,e2=B.length-s2;
+    if(e1<p2||(e1===p2&&e1>p1&&e2>p2))return[...B.slice(0,p1),...L.slice(p1,L.length-s1),...B.slice(e1,p2),...N.slice(p2,N.length-s2),...B.slice(e2)].join('\n');
+    if(e2<p1||(e2===p1&&e2>p2&&e1>p1))return[...B.slice(0,p2),...N.slice(p2,N.length-s2),...B.slice(e2,p1),...L.slice(p1,L.length-s1),...B.slice(e1)].join('\n')}
+  if(l.includes(n))return l;if(n.includes(l))return n;const[p,s]=ends(L,N);return[...L.slice(0,p),...N.slice(p,N.length-s),...L.slice(p,L.length-s),...L.slice(L.length-s)].join('\n')}
+const adds=id=>/^(water|dhk):/.test(id);
+function mVal(id,k,b,l,n,newer){if(b===undefined&&newer.known&&typeof l===typeof n){if(k==='sips')b=[];else if(typeof l==='number'&&/^(ath|dhk):/.test(id))b=0}
+  if(same(l,n)&&(b===undefined||!adds(id)||same(l,b)))return l;if(b!==undefined&&same(l,b))return n;if(b!==undefined&&same(n,b))return l;
+  if(l===undefined)return n;if(n===undefined)return l;
+  if(Array.isArray(l)&&Array.isArray(n))return mArr(Array.isArray(b)?b:newer.known?[]:null,l,n,k==='sips');
+  if(isO(l)&&isO(n))return mObj(id,isO(b)?b:undefined,l,n,newer);
+  if(k==='text'&&/^(jr|note):/.test(id))return mText(b,l,n);
+  if(typeof l==='number'&&typeof n==='number'&&/^(ath|dhk):/.test(id))return b===undefined?Math.max(l,n):Math.max(0,n+l-(+b||0));
+  return newer.l?l:n}
+function mObj(id,b,l,n,newer){const o={};for(const k of new Set([...Object.keys(n),...Object.keys(l)])){if(k==='u'||k==='del'||k==='id')continue;
+    // gone on one side and untouched on the other: it was removed
+    if(b&&b[k]!==undefined){if(l[k]===undefined&&same(n[k],b[k]))continue;if(n[k]===undefined&&same(l[k],b[k]))continue}
+    const v=mVal(id,k,b?.[k],l[k],n[k],newer);if(v!==undefined)o[k]=v}return o}
+/* known = both devices already share a history, so a record with no common version is new on both */
+function mRec(b,l,n,known){if(!l)return n;if(same(l,n)&&!(adds(n.id)&&(b?!same(l,b):known)))return n;if(b&&same(l,b))return n;if(b&&same(n,b))return l;const newer={l:l.u>n.u,known},o={id:n.id,...mObj(n.id,b,l,n,newer),u:Math.max(l.u,n.u,Date.now())};
+  if(!!l.del!==!!n.del){const gone=l.del?l:n,kept=l.del?n:l;if(b?same(kept,{...b,del:0}):gone.u>=kept.u)o.del=1}else if(l.del)o.del=1;return o}
+/* --- which scrambled file a record lives in --- */
+const okId=id=>/^(todo|water|prays|ath|dhk|note|jr|ink|set|food|plan):[\w-]+$/.test(id),bucket=id=>{const[k,v]=id.split(':');return k==='ink'?id:k==='todo'?'todo':k==='note'?'notes':k==='set'||k==='plan'?'base':'m'+v.slice(0,7)};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder();
+const zip=async(u,k)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new(k?CompressionStream:DecompressionStream)('gzip'))).arrayBuffer());
+const ckey=async()=>CK??=await crypto.subtle.importKey('raw',ub64(SS.key),'AES-GCM',false,['encrypt','decrypt']);
+async function pathOf(b){if(!PATHS.has(b)){const k=await crypto.subtle.importKey('raw',ub64(SS.key),{name:'HMAC',hash:'SHA-256'},false,['sign']),h=new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode('file '+b)));PATHS.set(b,'d/'+[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,'0')).join(''))}return PATHS.get(b)}
+async function seal(o,path){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:enc.encode(path)},await ckey(),await zip(enc.encode(JSON.stringify(o)),1))),u=new Uint8Array(12+c.length);u.set(iv);u.set(c,12);return b64(u)}
+async function unseal(u,path){let p;try{p=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12),additionalData:enc.encode(path)},await ckey(),u.slice(12))}catch{throw E('code')}return JSON.parse(new TextDecoder().decode(await zip(new Uint8Array(p))))}
+/* --- talking to GitHub --- */
+const E=c=>Object.assign(Error(c),{c}),SAYS={offline:'No connection right now. It will sync when you are back online.',key:'GitHub no longer accepts your key. Make a new one and paste it below.',repo:'This key can’t open your private storage. Make the key again, choose “Only select repositories”, then pick '+REPO+'.',ro:'This key can only read. Make it again with Contents set to “Read and write”.',pub:'That storage is public, so nothing was saved there. Make it private on GitHub first.',code:'This device can’t unlock what is in your storage. Copy the code from your first device again.',used:'Your storage already holds data from another device. Open the app there, tap “Copy the code for my other device”, and paste that code here.',wait:'GitHub asked for a short break. It will try again by itself.',full:'This device is out of space, so sync stopped.',bad:'Sync did not work this time. It will try again by itself.'};
+async function gh(path,o={}){let r;try{r=await fetch(API+path,{cache:'no-store',signal:AbortSignal.timeout?.(40000),...o,headers:{Authorization:'Bearer '+(o.token||SS.token),Accept:'application/vnd.github+json',...o.headers}})}catch{throw E('offline')}
+  if(r.ok||r.status===304||o.pass?.includes(r.status))return r;if(r.status===401)throw E('key');if(r.status===403||r.status===429){if(r.status===429||r.headers.get('x-ratelimit-remaining')==='0'||/rate limit/i.test(await r.text()))throw E('wait');throw E('ro')}if(r.status===404)throw E(o.method==='PUT'?'ro':'repo');throw E('bad')}
+const tree=async(tag)=>{const r=await gh('/git/trees/HEAD?recursive=1',{pass:[404,409],headers:tag?{'If-None-Match':tag}:{}});if(r.status===304)return null;if(r.status===409||r.status===404)return[];if(!r.ok)throw E('bad');const j=await r.json();if(j.truncated)throw E('bad');etag=r.headers.get('etag')||'';return j.tree.filter(f=>f.type==='blob'&&/^d\/[0-9a-f]{32}$/.test(f.path))};
+/* --- what this device holds --- */
+const foodU=()=>{try{return JSON.parse(localStorage.getItem('daily-plate-u'))||{}}catch{return{}}};
+function local(id){if(!/^(food|plan):/.test(id))return R.get(id);const f=Phone.food(),v=id==='plan:me'?f.profile:f.days[id.slice(5)];return v?{id,u:foodU()[id]||1,d:v}:undefined}
+const localIds=()=>[...R.keys(),...Object.keys(Phone.food().days).map(d=>'food:'+d),...(Phone.food().profile?['plan:me']:[])].filter(okId);
+const liveInk=id=>{for(const p of pads){const g=p.pages.find(x=>'ink:'+x.id===id);if(g)return g}return null};
+const one=id=>tx('readonly',s=>s.get(id));
+function touch(id){if(!SS||!okId(id))return;dirty.add(id);if(isInk(id))inkAt.set(id,Date.now());plan(isInk(id)?45000:4000)}
+window.Sync={food(id){try{localStorage.setItem('daily-plate-u',JSON.stringify({...foodU(),[id]:Date.now()}))}catch{}touch(id)}};
+let planAt=0;function plan(ms){const at=Date.now()+ms;if(stT&&planAt<=at&&planAt>Date.now())return;clearTimeout(stT);planAt=at;stT=setTimeout(()=>{stT=null;sync()},ms)}
+const typingIn=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&(root.contains(a)||a.closest('dialog'))?a:null},drawing=()=>pads.some(p=>p.pages.some(g=>g.drawing()));
+/* take in one file: merge every record, then save the merge and the new common version together */
+async function take(path,sha,pay){const old=SS.files[path];if(old&&pay.n<=old.n)return'stale';const recs=(pay.r||[]).filter(r=>r&&okId(r.id)&&typeof r.u==='number');
+  const pe=PEND.get(path),landed=pe&&pay.h?.includes(pe.w);const ib=new Map(),il=new Map();for(const r of recs)if(isInk(r.id)){ib.set(r.id,(await one('base:'+r.id))?.r);il.set(r.id,await one(r.id))}
+  if(landed)for(const r of pe.r)isInk(r.id)&&ib.set(r.id,r);
+  flush();const baseOf=id=>landed&&pe.r.find(r=>r.id===id)||(isInk(id)?ib.get(id):BASE.get(id));
+  for(const r of recs){if(same(baseOf(r.id),r))continue;const g=isInk(r.id)&&liveInk(r.id);if(g&&(!g.ok||g.drawing()))return'held';if(typingIn()?.dataset.f&&(app==='notes'||app==='journal')&&r.id===recId())return'held'}
+  const puts=[],food=[],changed=[],inks={...SS.inks};
+  for(const r of recs){const id=r.id,g=isInk(id)&&liveInk(id);let l=isInk(id)?il.get(id):local(id);if(g&&l)l={...l,s:g.s};const m=mRec(baseOf(id),l,r,!!SS.at);
+    if(!l||!same(m,l)){changed.push(id);if(/^(food|plan):/.test(id))food.push(m);else{puts.push(m);if(!isInk(id))R.set(id,m);if(g){g.s=m.s;g.draw()}}}
+    if(!same(m,r))dirty.add(id);else dirty.delete(id);if(isInk(id))inks[id]=same(m,r)?m.u:0;else BASE.set(id,r);puts.push({id:'base:'+id,r})}
+  if(food.length)Phone.setFood(food);PEND.delete(path);SS={...SS,inks,files:{...SS.files,[path]:{sha,n:pay.n,h:(pay.h||[]).slice(-12)}}};const st=SS;
+  try{await tx('readwrite',s=>{for(const x of puts)s.put(x);s.delete('pend:'+path);s.put(st)})}catch{SS.dead=true;throw E('full')}
+  if(changed.some(id=>/^(food|plan|water|prays|ath|dhk|note|jr|todo|set):/.test(id)))stale=true;return'ok'}
+async function give(b,ids,path){const recs=[];if(isInk(b)){const g=liveInk(b);if(g&&(!g.ok||g.drawing()))return'wait';const r=await one(b);if(r)recs.push(g?{...r,s:[...g.s]}:r)}else for(const id of localIds())if(bucket(id)===b)recs.push(local(id));if(!recs.length){for(const i of ids)dirty.delete(i);return'ok'}
+  const f=SS.files[path],w=uid(),r=JSON.parse(JSON.stringify(recs)),h=[...(f?.h||[]),w].slice(-12),n=(f?.n||0)+1;for(const i of ids)dirty.delete(i);
+  try{PEND.set(path,{w,r});await tx('readwrite',s=>s.put({id:'pend:'+path,w,r}));
+    const q=await gh('/contents/'+path,{method:'PUT',pass:[409,422],body:JSON.stringify({message:'Update',content:await seal({n,h,r},path),...(f?{sha:f.sha}:{})})});if(!q.ok){for(const i of ids)dirty.add(i);return'conflict'}
+    const sha=(await q.json()).content.sha,inks={...SS.inks};for(const x of r)if(isInk(x.id))inks[x.id]=x.u;else BASE.set(x.id,x);
+    PEND.delete(path);SS={...SS,inks,files:{...SS.files,[path]:{sha,n,h}}};const st=SS;try{await tx('readwrite',s=>{for(const x of r)s.put({id:'base:'+x.id,r:x});s.delete('pend:'+path);s.put(st)})}catch{SS.dead=true;throw E('full')}return'ok'}
+  catch(e){for(const i of ids)dirty.add(i);throw e}}
+function sync(force){if(!SS||SS.dead||SS.off)return Promise.resolve();return busyS??=(async()=>{let later=0;show();try{
+  for(let i=0;i<5;i++){later=0;const held=new Set(),t=await tree(i||PEND.size?'':etag);
+    if(t){let again=false;const have=new Set(t.map(f=>f.path));for(const f of t){if(SS.files[f.path]?.sha===f.sha)continue;const u=new Uint8Array(await(await gh('/git/blobs/'+f.sha,{headers:{Accept:'application/vnd.github.raw+json'}})).arrayBuffer()),k=await take(f.path,f.sha,await unseal(u,f.path));if(k!=='ok'){again=true;if(k==='held'){held.add(f.path);later=15000}}}
+      if(again)etag='';if(i>1)for(const p of Object.keys(SS.files))if(!have.has(p)){SS.files={...SS.files};delete SS.files[p];for(const id of localIds())if(await pathOf(bucket(id))===p)dirty.add(id)}}
+    const by=new Map();for(const id of dirty){const b=bucket(id);by.has(b)?by.get(b).push(id):by.set(b,[id])}let clash=false;
+    for(const[b,ids]of by){const p=await pathOf(b);if(held.has(p))continue;if(isInk(b)&&!force&&Date.now()-(inkAt.get(b)||0)<40000){later=45000;continue}const k=await give(b,ids,p);if(k==='conflict')clash=true;else if(k==='wait')later=15000}
+    if(!clash)break;etag='';await new Promise(y=>setTimeout(y,600*(i+1)));if(i===4)later=20000}
+  stErr='';fails=0;SS={...SS,at:Date.now()};const st=SS;await tx('readwrite',s=>s.put(st)).catch(()=>{})}catch(e){stErr=e.c||'bad';fails++;etag='';if(!e.c)console.error(e);later=Math.min(6e5,2e4*2**Math.min(fails,5))}
+  finally{busyS=null;if(later)plan(later);freshen();show()}})()}
+/* redraw only when nobody is writing or drawing */
+function freshen(){if(stale&&!typingIn()&&!drawing()&&!document.querySelector('dialog[open]')&&!(app==='notes'&&note&&!get('note:'+note))){stale=false;const y=scrollY;if(app==='food')window.Plate?.show();else render();scrollTo(0,y)}}
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.round(m/60)} hr ago`:nice(iso(new Date(t)))};
+const stLine=()=>!SS?'':stErr?SAYS[stErr]:busyS?'Syncing…':SS.at?`Synced ${ago(SS.at)}.`:'Getting ready…';
+function show(){const e=$('syncst');if(e)e.textContent=stLine()}
+/* --- turning it on --- */
+const mkCode=()=>'DP1.'+b64(enc.encode(JSON.stringify([SS.token,SS.key]))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function scan(){dirty=new Set();for(const id of localIds())if(!same(BASE.get(id),local(id)))dirty.add(id);const a=await tx('readonly',s=>s.getAll(IDBKeyRange.bound('ink:','ink;')));for(const r of a)if(SS.inks?.[r.id]!==r.u)dirty.add(r.id)}
+async function connect(v){v=v.replace(/\s+/g,'');let token=v,key=null;if(/^DP1\./.test(v)){try{const s=v.slice(4).replace(/-/g,'+').replace(/_/g,'/');[token,key]=JSON.parse(new TextDecoder().decode(ub64(s+'='.repeat((4-s.length%4)%4))));if(ub64(key).length!==32)throw 0}catch{throw Error('That code is not complete. Copy it again on your first device.')}}
+  if(!/^github_pat_\w{20,}$/.test(token))throw Error(/^gh[a-z]_/.test(token)?'That kind of key opens too much. Use the “Make my key” button above.':'That does not look like a key or a code. A key starts with github_pat_');
+  const j=await(await gh('',{token})).json();if(j.private!==true)throw E('pub');
+  const keep=!key&&SS?.key,was=SS;SS={...(keep||SS?.key===key?SS:{files:{},inks:{}}),id:'sync:state',u:Date.now(),token,key:key||keep||null,off:undefined,dead:undefined};
+  try{const t=await tree('');etag='';if(!SS.key){if(t.length)throw E('used');SS.key=b64(crypto.getRandomValues(new Uint8Array(32)))}CK=null;PATHS.clear();
+    if(t.length&&!keep){const f=t[0];await unseal(new Uint8Array(await(await gh('/git/blobs/'+f.sha,{headers:{Accept:'application/vnd.github.raw+json'}})).arrayBuffer()),f.path)}
+    const st=SS;await tx('readwrite',s=>s.put(st))}catch(e){SS=was;CK=null;PATHS.clear();throw e}
+  stErr='';await scan();await sync(true)}
+async function disconnect(){clearTimeout(stT);if(busyS)await busyS;SS=null;CK=null;BASE.clear();PEND.clear();dirty.clear();PATHS.clear();etag='';stErr='';clearTimeout(stT);await tx('readwrite',s=>{s.delete(IDBKeyRange.bound('base:','base;'));s.delete(IDBKeyRange.bound('pend:','pend;'));s.delete('sync:state')})}
+function vSync(){const paste=(l,p)=>`<form id="sform"><label>${l}<div class="addr" style="margin-top:4px"><input id="skey" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="${p}"><button class="go">${SS?'Save':'Turn on'}</button></div></label></form>`,link=(u,t)=>`<div class="vid" style="margin:12px 0 0"><a href="${u}" target="_blank" rel="noopener">${t}</a></div>`;
+  return wrap('home',`${back('Home')}<h1 class="h1s">iPhone and iPad <em>sync</em></h1>${SS?`<p id="syncst" style="margin-top:10px" role="status">${stLine()}</p><div class="row" style="margin-top:14px"><button class="go" id="snow">Sync now</button></div>
+  <section class="lsec"><h2>Add your <em>other device</em></h2><p class="small" style="margin:8px 0 14px">Tap the button, then open this same page on your other device and paste the code there. If both use your Apple account and are close together, you can copy here and paste there. AirDrop works too.</p><button id="scode">Copy the code for my other device</button><p class="small soft" style="margin-top:10px">The code opens everything you keep in this app. Treat it like a password: don’t send it to anyone or paste it into a chat.</p></section>
+  ${/^(key|repo|ro)$/.test(stErr)?`<section class="lsec"><h2>Use a <em>new key</em></h2>${link(NEWKEY,'Make my key')}<div style="margin-top:14px">${paste('New key','Paste the new key')}</div></section>`:''}
+  <section class="lsec"><h2>Stop <em>syncing</em></h2><p class="small" style="margin:8px 0 14px">Everything stays on this device. What is already in your private storage stays there too.</p><button id="soff">Turn off on this device</button></section>`
+  :`<p style="margin-top:10px">Your log is scrambled on this device, then saved in your own private storage on GitHub. Nobody can read it there, and it is never put in the public page.</p>
+  <section class="lsec"><h2>On your <em>first device</em></h2><p style="margin-top:12px"><b>1. Make your private storage.</b> Everything is filled in. Check that it says Private, then tap Create repository.</p>${link(NEWREPO,'Make my storage')}<p style="margin-top:20px"><b>2. Make a key for it.</b> Under Repository access, choose “Only select repositories” and pick ${REPO}. Then tap Generate token, and copy it.</p>${link(NEWKEY,'Make my key')}<p style="margin-top:20px"><b>3. Come back here and paste it.</b></p></section>
+  <section class="lsec"><h2>On your <em>other device</em></h2><p style="margin-top:8px">Skip steps 1 and 2. Paste the code you copied from your first device.</p></section><section class="lsec">${paste('Key or code','Paste it here')}<p class="small soft" id="serr" role="alert" style="margin-top:8px">Your key is saved only on your devices. Never paste it into a chat.</p></section>`}`)}
+async function sPaste(){const f=$('sform'),b=f.querySelector('button'),v=$('skey').value,t=b.textContent;if(!v.trim())return;b.disabled=true;b.textContent='Checking…';try{await connect(v);$('skey')?.blur();stale=false;render();scrollTo(0,0);toast(stErr?SAYS[stErr]:'Sync is on')}catch(e){const m=SAYS[e.c]||(e.c||!e.message?SAYS.bad:e.message),q=$('serr');if(q){q.textContent=m;q.classList.remove('soft')}toast(m);b.disabled=false;b.textContent=t}}
+async function sCode(){const c=mkCode();try{await navigator.clipboard.writeText(c);toast('Code copied. Paste it on your other device.')}catch{toast('This device did not let me copy. Close the app, open it again and retry.')}}
+async function startSync(a){for(const r of a){if(r.id==='sync:state')SS=r;else if(r.id.startsWith('base:'))BASE.set(r.id.slice(5),r.r);else if(r.id.startsWith('pend:'))PEND.set(r.id.slice(5),r)}if(!SS)return;delete SS.dead;await scan();sync()}
+document.addEventListener('visibilitychange',()=>{if(!SS)return;if(document.hidden){flush();if(dirty.size)sync(true)}else sync()});addEventListener('online',()=>sync());setInterval(()=>{if(!document.hidden&&SS&&!busyS&&fails<2)sync()},60000);
+document.addEventListener('focusout',()=>setTimeout(freshen,600));
 
 /* ---- start ---- */
 window.Plate&&(Plate.changed=()=>{if(app==='home'&&ready)render()});
-go('home');open().then(()=>Life.dump()).then(a=>{for(const r of a)if(!isInk(r.id))R.set(r.id,r);ready=true;render()}).catch(()=>{broken=true;render()});
+go('home');tx('readonly',s=>s.getAll(IDBKeyRange.upperBound('ink:',true))).then(async a=>{const b=a.filter(r=>!r.id.startsWith('base:ink:')),c=await tx('readonly',s=>s.getAll(IDBKeyRange.lowerBound('ink;')));const x=[...b,...c];for(const r of x)if(okId(r.id))R.set(r.id,r);ready=true;render();startSync(x).catch(e=>console.error(e))}).catch(()=>{broken=true;render()});
 })();
 </script></body></html>

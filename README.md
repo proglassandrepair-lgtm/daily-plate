@@ -1,5 +1,5 @@
 # Daily plate
-A daily dashboard that runs on your phone or tablet: food log, to-do list, water, prayer, notes and a journal with handwriting. No account, no server: everything stays in the browser's own storage.
+A daily dashboard that runs on your phone or tablet: food log, to-do list, water, prayer, notes and a journal with handwriting. Everything stays in the browser's own storage. Sync between devices is optional: it encrypts everything on the device (AES-GCM) and saves it to a separate private repository that the owner of the page makes for it. No log data is ever stored in this repository.
 
 - Food values: USDA National Nutrient Database for Standard Reference, Release 28 (public domain).
 - Label reading: [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0), run on the device.
