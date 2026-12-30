@@ -87,10 +87,10 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:end;pa
 .k-notes{--a:#d9e36a;--b:#8fd0fb;--c:#ffe27a;--d:#a9bd1a}
 .k-journal{--a:#f59bc4;--b:#b9a5ee;--c:#ffb48a;--d:#f0689f}
 /* the parts of the prayer tab */
-.k-morn{--a:#ffe08a;--b:#ffc08a;--c:#f9b6d6;--d:#ffb15c}
-.k-eve{--a:#93a4f4;--b:#b9a5ee;--c:#f2a6d0;--d:#8f97ee}
-.k-ist{--a:#bfe3d0;--b:#a9cdf5;--c:#e6eeb0;--d:#7fc4b0}
-.k-tas{--a:#f7b7dc;--b:#cdb8f5;--c:#ffd9a0;--d:#dd9be0}
+.k-morn{--a:#f6c0b4;--b:#efa79f;--c:#f8dfc0;--d:#d2696b}
+.k-eve{--a:#b7c6d6;--b:#a4b3e0;--c:#dcd2f2;--d:#6f86c9}
+.k-ist{--a:#eaa0ae;--b:#e8b9b6;--c:#f6dcc6;--d:#a83f5c}
+.k-tas{--a:#bcd3b4;--b:#a9c7bb;--c:#f1e2b4;--d:#5f8a78}
 /* ===== */
 #life{padding-bottom:calc(120px + env(safe-area-inset-bottom))}body.on-food #life,body:not(.on-food) :is(#view,body>header,#fab){display:none!important}body.on-food #view{padding-bottom:70px}
 .lh{padding-top:calc(34px + env(safe-area-inset-top));padding-bottom:34px;background:var(--grain),radial-gradient(60% 70% at 90% 0,var(--a) 0,transparent),radial-gradient(75% 80% at 0 100%,var(--c) 0,transparent),linear-gradient(170deg,var(--a),var(--b))}
@@ -126,10 +126,23 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:end;pa
 .keep{margin-top:40px;border-top:1px solid var(--line);padding-top:24px}.keep label.btn{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border:1.5px solid var(--ink);border-radius:23px;cursor:pointer;font-weight:600}.keep label.btn input{position:absolute;opacity:0;width:1px;height:1px}
 @media(prefers-reduced-motion:reduce){.sip>i{transition:none}}
 
-.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}@media(min-width:760px){.tiles.two{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.two .tile{padding:18px}}.tiles.two h2{font-size:22px}
+/**/.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}@media(min-width:760px){.tiles.two{grid-template-columns:repeat(4,minmax(0,1fr))}.tiles.two .tile{padding:18px}}.tiles.two h2{font-size:22px}
 .ask{border-radius:26px;padding:18px;margin-bottom:18px;background:var(--grain),radial-gradient(80% 90% at 100% 0,var(--a),transparent),radial-gradient(80% 90% at 0 100%,var(--c),transparent),var(--card)}.ask p{margin:4px 0 12px}
-.five .li{min-height:64px;gap:8px}.five .pn{flex:1;display:flex;align-items:baseline;gap:0 8px;font-size:18px}.five .pn b{font-weight:600}.five .pn span,.ar{font-family:"Geeza Pro","Noto Naskh Arabic","Traditional Arabic",serif}.five .pn span{color:var(--soft);font-size:17px}.five time{min-width:76px;text-align:end;font:500 15px var(--mono)}.five .nx{border-radius:18px;border-color:transparent;background:radial-gradient(70% 120% at 100% 50%,var(--c),transparent),radial-gradient(80% 140% at 0 50%,var(--a),transparent)}
-.five .wk{gap:4px}.five .wk i{width:9px;height:9px}@media(max-width:480px){.five .wk{gap:3px}.five .wk i{width:7px;height:7px}.five .pn span{font-size:15px}.five time{min-width:70px;font-size:14px}}
+/* the forest walk */
+.k-walk{padding-inline:0!important;--a:#cdb8f5;--b:#93a4f4;--c:#ffd9a0;--d:#d2696b;background:radial-gradient(90% 420px at 100% 0,#b7c6d6aa,transparent),radial-gradient(80% 380px at 0 0,#f3cfc4aa,transparent)}.in.walk{max-width:940px;padding-inline:max(8px,min(24px,2.500vw))}.walk>:not(.map){padding-inline:10px}.wtop{padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}.wtop h1{font-size:clamp(36px,9.500vw,64px)}.wtop p{margin-top:4px}
+.map{position:relative;container-type:inline-size;width:100%}.map .land{position:absolute;inset:0;width:100%;height:100%}.map svg{overflow:visible}
+.stop{position:absolute;border:0!important;background:none!important;padding:0;min-height:0;width:22cqw;height:30cqw;transform:translate(-50%,-97%);text-align:start;font-weight:400;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.wide .stop{width:12cqw;height:16cqw}.fl{position:absolute;width:27cqw;left:-2.500cqw;bottom:-1cqw;transform-origin:50% 100%}.wide .fl{width:13.500cqw;left:-.750cqw}
+.sign{position:absolute;box-sizing:border-box;background:#fffaf1;color:#2c2436;border-radius:16px;padding:9px 13px 8px;box-shadow:0 0 0 1.500px #5e243333,0 4px 12px #2c243633;width:max-content;min-width:132px;display:block;font-size:14px;line-height:1.300}.sign b{font-size:19px;font-weight:600}.sign i{font:500 17px/1 "Geeza Pro","Noto Naskh Arabic",serif;color:#5e2433;margin-left:4px}.sign time{display:block;font:500 16px var(--mono)}.sign small{display:block;font-size:13px;color:#5c5266}
+.stop.r .sign{left:23cqw;bottom:2cqw}.stop.l .sign{right:23cqw;bottom:2cqw}.stop.b .sign{top:calc(100% + 8px);transform:translateX(-50%);left:50%;text-align:center;min-width:128px}
+.stop[aria-pressed=true] small{color:#2f6350;font-weight:700}.stop.next .sign{box-shadow:0 0 0 2.500px #d2696b,0 0 22px 6px #ffd9a0}.stop.next small{color:#a83f46;font-weight:700}
+.stop .bloom{display:none}.stop[aria-pressed=true] .bloom{display:block}.stop[aria-pressed=true] .bud{display:none}.stop:focus-visible{outline:none}.stop:focus-visible .sign{outline:3px solid #2c2436;outline-offset:3px}
+.joy{opacity:0;transition:opacity .8s .3s}.all .joy{opacity:1}
+@media(prefers-reduced-motion:no-preference){.stop.opens .bloom{animation:bloom .9s cubic-bezier(.2,1.500,.4,1)}.fl{animation:sway 6s ease-in-out infinite alternate}.stop:nth-child(odd) .fl{animation-delay:-3s}@keyframes bloom{from{transform:scale(.1) rotate(-70deg)}}@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}}
+.mini{width:100%;display:block}.minis{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;margin:0 -8px 8px;max-width:200px;background:#fffaf1cc;border-radius:16px;padding:5px 6px}
+.garden{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px;text-align:center;font:12px var(--mono);max-width:620px}.garden span{display:grid;justify-items:center;gap:1px}.garden .mini{width:min(26px,100%)}.garden em{display:block;width:2.500px;height:14px;border-radius:2px;background:#4f7a68;margin:1px auto 6px}
+.rugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;max-width:760px}@media(min-width:740px){.rugs{grid-template-columns:repeat(4,minmax(0,1fr))}}.rug{position:relative;border:0!important;background:none!important;padding:0;border-radius:10px;filter:drop-shadow(0 5px 8px #5e243326)}.rug svg{display:block;width:100%}.rug>span{position:absolute;inset:44% 20% 12%;display:grid;align-content:center;justify-items:center;color:#fff8ea;line-height:1.200}.rug b{font-size:38px;font-weight:500;line-height:1}.rug small{font-size:13px}.rug strong{font:italic 400 23px var(--serif);margin-top:6px}
+.ar{font-family:"Geeza Pro","Noto Naskh Arabic","Traditional Arabic",serif}
 .in1{display:inline;min-height:0;padding:0;text-decoration:underline;font-size:inherit}.bk{margin:env(safe-area-inset-top) 0 6px -8px}.h1s{font-size:clamp(38px,9vw,60px)}
 .tt{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}.tt div{background:var(--card);border-radius:18px;padding:12px;display:grid;gap:2px}.tt time{font:500 15px var(--mono)}
 #life select{width:100%;margin-top:4px}
@@ -744,7 +757,7 @@ home(){const h=new Date().getHours(),f=window.Plate?.today(),t=todos().filter(x=
   `<div class="band"><div class="in">${window.Phone?.ios&&!Phone.home?'<div class="addhome"><b>Add this to your home screen first.</b> Tap Share, then Add to Home Screen, and open it from the new icon. The icon keeps its own data.</div>':''}<div class="tiles">
   ${tile('food','Food',f?`<div class="big">${Math.abs(f.left).toLocaleString('en-US')}</div><small>calories ${f.left<0?'over your target':'left today'}</small>`:'<small>Set up your plan to see your calories</small>','w2')}
   ${tile('water','Water',`<div class="big">${oz(w)}</div><small>of ${oz(goal())} oz</small>`)}
-  ${tile('prayer','Prayer',`<div class="big">${pd}<span style="font-size:.5em"> of 5</span></div><small>${nx?nx.name+' at '+clock(nx.at):'prayed today'}</small>`)}
+  ${tile('prayer','Prayer',`<div class="minis" role="img" aria-label="${pd} of 5 prayed">${FIVE.map(([k])=>mini(k,prayed(T).includes(k))).join('')}</div><small>${pd} of 5${nx?'<br>'+nx.name+' at '+clock(nx.at):' prayed'}</small>`)}
   ${tile('todo','To-do',t.length?t.slice(0,3).map(x=>`<small>○ ${esc(x.text)}</small>`).join('')+(t.length>3?`<small>and ${t.length-3} more</small>`:''):'<small>Nothing left for today</small>','w2')}
   ${tile('journal','Journal',`<small>${j&&live(j)?esc((j.text||'You wrote by hand today').slice(0,70)):'Write about today'}</small>`)}
   ${tile('notes','Notes',`<small>${n?esc((n.title||n.text||'Handwritten note').slice(0,70)):'Write your first note'}</small>`)}
@@ -784,22 +797,22 @@ let tc={};function times(d){const s=pset();if(!s||!globalThis.adhan)return null;
   try{const c=new adhan.Coordinates(s.lat,s.lng),p=adhan.CalculationMethod[s.method]();p.madhab=s.asr==='h'?adhan.Madhab.Hanafi:adhan.Madhab.Shafi;p.highLatitudeRule=adhan.HighLatitudeRule.recommended(c);const t=new adhan.PrayerTimes(c,dt(d),p),o={sunrise:t.sunrise};for(const[k]of FIVE)o[k]=t[k];if(Object.values(o).some(x=>!x||isNaN(x)))return null;return tc[key]=o}catch{return null}}
 function nextP(){const n=Date.now();for(const d of[today(),shift(today(),1)]){const t=times(d);if(!t)return null;for(const[k,name]of FIVE)if(+t[k]>n)return{k,name,at:t[k]}}return null}
 const until=at=>{const m=Math.max(0,Math.ceil((at-Date.now())/6e4)),h=Math.floor(m/60);return h?`${h} hr${m%60?' '+m%60+' min':''}`:`${m} min`};
-const loadAth=()=>ATH?Promise.resolve(ATH):fetch('athkar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{ATH=a;if(app==='prayer'||app==='home')render()});
+const loadAth=()=>ATH?Promise.resolve(ATH):fetch('athkar.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{ATH=a;if(app==='prayer'&&(!sub||sub==='m'||sub==='e'))render()});
 const athList=w=>(ATH||[]).filter(a=>a.w!==(w==='m'?2:1)),athGot=(d,w)=>get('ath:'+d)?.[w]||{},athDone=(d,w)=>athList(w).filter(a=>(athGot(d,w)[a.n]||0)>=a.x).length;
 const dhk=d=>get('dhk:'+d)||{},dset=()=>({ist:100,tas:100,ph:'sbh',...(get('set:dhk')||{})}),tasN=(d,p)=>dhk(d).tas?.[p]||0,tasSum=d=>Object.values(dhk(d).tas||{}).reduce((a,b)=>a+b,0),dhkN=(d,k)=>k==='ist'?dhk(d).ist||0:tasSum(d);
-const dots=(f,l)=>{const a=[6,5,4,3,2,1,0].map(i=>f(shift(day,-i)));return`<span class="wk" role="img" aria-label="${l}: ${a.filter(Boolean).length} of 7 days">${a.map(y=>`<i class="${y?'y':''}"></i>`).join('')}</span>`};
 const back=t=>`<button class="plain bk" data-sub="">‹ ${t}</button>`;
 
 function vPrayer(){if(!ATH)loadAth().catch(()=>{});return sub==='set'?vPlace():sub==='m'||sub==='e'?vAth(sub):sub==='ist'||sub==='tas'?vCount(sub):vFive()}
-function vFive(){const t=times(day),d=prayed(day),n=d.length,nx=day===today()&&nextP(),s=pset();
-  const at=(w,ti)=>{const all=athList(w).length,g=athDone(day,w);return`<button class="tile k-${w==='m'?'morn':'eve'}" data-sub="${w}"><h2>${ti} <em>athkar</em></h2><div><div class="big">${all&&g===all?'✓':g}${all&&g===all?'':`<span style="font-size:.5em"> of ${all||'…'}</span>`}</div><small>${all&&g===all?'All said':'said'}</small></div></button>`};
-  const ct=(k,ti)=>{const v=dhkN(day,k),g=dset()[k];return`<button class="tile k-${k}" data-sub="${k}"><h2><em>${ti}</em></h2><div><div class="big">${v.toLocaleString('en-US')}</div><small>${v>=g?'Goal reached, '+g:'of '+g}</small></div></button>`};
-  return head('prayer',n===5?'All five <em>prayed</em>':`${n} of 5 <em>prayed</em>`,nx?`<span id="nextp">${nx.name} is in ${until(nx.at)}, at ${clock(nx.at)}</span>`:'',dayNav())+wrap('prayer',`
-  ${s?'':`<div class="ask"><b>See your prayer times</b><p class="small">Choose your city and the method your mosque follows. It stays on this device.</p><button class="go" data-sub="set">Set my city</button></div>`}
-  <div class="five">${FIVE.map(([k,name,ar])=>`<div class="li ${nx&&nx.k===k&&+nx.at===+(t?.[k]||0)?'nx':''}"><button class="ck" data-pray="${k}" aria-pressed="${d.includes(k)}" aria-label="Prayed ${name}"><i>${d.includes(k)?'✓':''}</i></button><span class="pn"><b>${name}</b><span lang="ar" dir="rtl">${ar}</span></span>${dots(x=>prayed(x).includes(k),name)}<time>${t?clock(t[k]):''}</time></div>`).join('')}</div>
-  <p class="small soft" style="margin-top:10px">${t?`Sunrise ${clock(t.sunrise)}. `:''}${s?`${esc(s.city)}, ${esc((METH.find(m=>m[0]===s.method)||['',''])[1])}. <button class="plain in1" data-sub="set">Change</button>`:'The dots show the last 7 days.'}</p>
-  <section class="lsec"><h2>Daily <em>athkar</em></h2><div class="tiles two">${at('m','Morning')}${at('e','Evening')}${ct('ist','Istighfar')}${ct('tas','Tasbih')}</div></section>
-  <section class="lsec"><h2>Prayer <em>reminders</em></h2><p class="small" style="margin-top:6px">${s?'While the app is open, a message comes up when a prayer time starts. Reminders while the app is closed are not set up yet.':'Set your city first, then the app can tell you when a prayer time starts.'}</p></section>`)}
+const fiveHead=n=>n===5?'All five <em>in bloom</em>':n?`${n} of 5 <em>in bloom</em>`:'Your walk <em>today</em>';
+function vFive(){const t=times(day),d=prayed(day),nx=day===today()&&nextP(),s=pset();
+  const at=(w,ti)=>{const all=athList(w).length,g=athDone(day,w),ok=all&&g===all;return rug(w,ti,ok?'✓':g,ok?'All said':`of ${all||'…'} said`)},ct=(k,ti)=>{const v=dhkN(day,k),g=dset()[k];return rug(k,ti,v.toLocaleString('en-US'),v>=g?'Goal reached':'of '+g)};
+  return`<div class="band k-walk"><div class="in walk"><div class="wtop">${dayNav()}<h1 id="fh">${fiveHead(d.length)}</h1><p>${nx?`<span id="nextp">${nx.name} is in ${until(nx.at)}, at ${clock(nx.at)}</span>`:s?'':'Tap a bud when you have prayed.'}</p></div>
+  ${s?'':`<div class="ask"><b>See your prayer times</b><p class="small">Choose your city. It stays on this device.</p><button class="go" data-sub="set">Set my city</button></div>`}
+  ${vMap(t,d,nx)}<p class="small soft" style="margin-top:10px">${t?`Sunrise ${clock(t.sunrise)}. `:''}${s?`${esc(s.city)}, ${esc((METH.find(m=>m[0]===s.method)||['',''])[1])}. <button class="plain in1" data-sub="set">Change</button>`:''}</p>
+  <section class="lsec"><h2>Last <em>7 days</em></h2><div id="gdn">${garden()}</div></section>
+  <section class="lsec"><h2>Daily <em>athkar</em></h2><div class="rugs">${at('m','Morning')}${at('e','Evening')}${ct('ist','Istighfar')}${ct('tas','Tasbih')}</div></section>
+  <section class="lsec"><h2>Prayer <em>reminders</em></h2><p class="small" style="margin-top:6px">${s?'While the app is open, a message comes up when a prayer time starts. Reminders while the app is closed are not set up yet.':'Set your city first, then the app can tell you when a prayer time starts.'}</p></section></div></div>`}
+function pray(k){const a=prayed(day),on=!a.includes(k),n=on?[...a,k]:a.filter(x=>x!==k);set('prays:'+day,{did:n});const b=root.querySelector(`[data-pray="${k}"]`);b.classList.toggle('opens',on);b.setAttribute('aria-pressed',on);b.querySelector('small').textContent=on?'✓ Prayed':b.classList.contains('next')?'Next':'Tap to bloom';b.closest('.map').classList.toggle('all',n.length===5);$('fh').innerHTML=fiveHead(n.length);$('gdn').innerHTML=garden()}
 function vPlace(){const s=pset();return wrap('prayer',`${back('Prayer')}<h1 class="h1s">Your <em>prayer times</em></h1>
   <section class="lsec"><h2>Your <em>city</em></h2>${s?`<p style="margin-top:6px"><b>${esc(s.city)}</b></p>`:''}<button id="here" class="go" style="margin-top:12px">Use my location</button><div class="addr"><input id="cfind" type="search" placeholder="Or type a city" aria-label="Find a city" autocomplete="off"></div><div id="clist"></div></section>
   ${s?`<section class="lsec"><label>Method<select id="pmeth">${METH.map(([k,n])=>`<option value="${k}" ${k===s.method?'selected':''}>${n}</option>`).join('')}</select></label><label style="display:block;margin-top:14px">Asr<select id="pasr"><option value="s" ${s.asr!=='h'?'selected':''}>Standard: Shafi, Maliki, Hanbali</option><option value="h" ${s.asr==='h'?'selected':''}>Hanafi, later</option></select></label>
@@ -835,6 +848,80 @@ function here(b){const no=m=>{b.disabled=false;b.textContent='Use my location';t
   navigator.geolocation.getCurrentPosition(async p=>{const lat=+p.coords.latitude.toFixed(2),lng=+p.coords.longitude.toFixed(2);let c={n:'My location',r:''};try{const a=await cities();let m=1e9;for(const x of a){const q=(x.lat-lat)**2+((x.lng-lng)*Math.cos(lat/57.3))**2;if(q<m){m=q;c=x}}}catch{}if(!$('here'))return;place({n:c.n,r:c.r||'saved here',lat,lng})},()=>no('Your location is off for this app. Type your city instead.'),{timeout:15000,maximumAge:6e5})}
 /* while the app is open: keep the countdown right and say when a prayer time starts */
 let seen=Date.now();setInterval(()=>{if(document.hidden)return;const n=Date.now(),t=times(today());if(t)for(const[k,name]of FIVE)if(+t[k]>seen&&+t[k]<=n&&n-t[k]<9e5&&!prayed(today()).includes(k))toast(`It’s time for ${name}`,'Open',()=>go('prayer'));const e=$('nextp'),x=e&&nextP();if(x)e.textContent=`${x.name} is in ${until(x.at)}, at ${clock(x.at)}`;seen=n},15000);
+/* The forest walk map on the Prayer tab. All artwork is drawn here in code, original to this app.
+   C = colours. MAPS = where things stand: phone (tall) and tablet (wide). */
+const C={cream:'#fbf0dc',blue:'#6f86c9',dusk:'#b7c6d6',coral:'#d2696b',wine:'#5e2433',sage:'#8dac90',pine:'#4f7a68',gold:'#eab04a',lilac:'#cdbdf0',ink:'#2c2436',pink:'#eaa0ae'};
+const FL={fajr:C.blue,dhuhr:C.gold,asr:C.coral,maghrib:'#a83f5c',isha:C.lilac};
+const rot=(n,f,o=0)=>Array.from({length:n},(_,i)=>`<g transform="rotate(${o+i*360/n})">${f(i)}</g>`).join('');
+const petal=(w,h,c,v=C.cream,vw=1.3)=>`<path d="M0 0C${-w} ${-h*.3} ${-w*1.05} ${-h} 0 ${-h*.96}C${w*1.05} ${-h} ${w} ${-h*.3} 0 0Z" fill="${c}"/>${v?`<path d="M0 ${-h*.34}V${-h*.72}" stroke="${v}" stroke-width="${vw}" stroke-linecap="round"/>`:''}`;
+const point=(w,h,c,s='')=>`<path d="M0 0C${-w} ${-h*.35} ${-w*.8} ${-h*.7} 0 ${-h}C${w*.8} ${-h*.7} ${w} ${-h*.35} 0 0Z" fill="${c}" ${s}/>`;
+/* one kind of flower for each prayer, about 34 units from middle to tip */
+const HEAD={
+fajr:()=>rot(5,()=>petal(15,34,C.blue))+`<circle r="6.500" fill="${C.cream}"/><circle r="2.500" fill="${C.blue}"/>`,
+dhuhr:()=>rot(14,()=>petal(6,34,'#e0982f',''))+rot(14,()=>petal(5.5,27,C.gold,C.cream,1),13)+`<circle r="10" fill="${C.coral}"/>`+rot(8,()=>`<circle cy="-6" r="1.300" fill="${C.cream}"/>`),
+asr:()=>rot(4,()=>petal(23,35,'#bd5257',''),45)+rot(4,()=>petal(20,31,C.coral,C.cream))+`<circle r="7" fill="${C.wine}"/>`+rot(9,()=>`<path d="M0-9V-13" stroke="${C.wine}" stroke-width="1.500"/><circle cy="-14.500" r="1.500" fill="${C.wine}"/>`),
+maghrib:()=>`<g transform="translate(0 14)">${[-74,74,-50,50].map(a=>`<g transform="rotate(${a})">${point(12,38,C.pink)}</g>`).join('')}${[-28,28].map(a=>`<g transform="rotate(${a})">${point(13,42,'#c65a77')}<path d="M0-14V-30" stroke="${C.cream}" stroke-width="1.300"/></g>`).join('')}${point(13,45,'#a83f5c')}<path d="M0-14V-33M-4-18V-28M4-18V-28" stroke="${C.cream}" stroke-width="1.300" stroke-linecap="round"/></g>`,
+isha:()=>rot(8,()=>point(9,35,'#a894dd'))+rot(8,()=>point(6,26,C.cream),22.5)+`<circle r="6" fill="${C.gold}"/>`};
+const mini=(k,on)=>`<svg class="mini" viewBox="-37 -37 74 74" aria-hidden="true">${on?HEAD[k]():`<circle r="13" fill="none" stroke="currentColor" stroke-width="4" opacity=".4"/>`}</svg>`;
+const leaf=(x,y,a,l,c)=>`<g transform="translate(${x} ${y}) rotate(${a})">${point(l*.3,l,c)}<path d="M0-4V${-l*.8}" stroke="${C.cream}" stroke-width="1" opacity=".8"/></g>`;
+const plant=k=>{const g=k==='isha'?'#8fb3a4':C.pine;return`<svg class="fl" viewBox="-44 -46 88 122" aria-hidden="true"><path d="M0 6C3 28-4 46 0 74" fill="none" stroke="${g}" stroke-width="3.500" stroke-linecap="round"/>${leaf(0,54,58,30,g)}${leaf(-1,64,-60,28,g)}<g class="bud"><path d="M0 12C-15 6-13-14 0-27C13-14 15 6 0 12Z" fill="${FL[k]}"/><path d="M0-22C-5-10-5 0 0 9M0-22C5-10 5 0 0 9" fill="none" stroke="${C.cream}" stroke-width="1.200" opacity=".8"/><path d="M0 15C-15 12-14-1-11-6C-7 1-3 3 0-3C3 3 7 1 11-6C14-1 15 12 0 15Z" fill="${g}"/></g><g class="bloom">${HEAD[k]()}</g></svg>`};
+/* scenery */
+const at=(x,y,s,b,f)=>`<g transform="translate(${x} ${y}) scale(${f?-s:s} ${s})">${b}</g>`;
+const ART={
+pine:(c=C.pine)=>`<path d="M0 0V-14" stroke="${C.wine}" stroke-width="5" stroke-linecap="round"/><path d="M0-86C-6-68-14-60-20-54Q-13-54-10-57Q-18-40-28-33Q-18-32-14-36Q-22-19-33-11Q0-2 33-11Q22-19 14-36Q18-32 28-33Q18-40 10-57Q13-54 20-54C14-60 6-68 0-86Z" fill="${c}"/><path d="M0-68V-18M0-52L-8-45M0-52L8-45M0-36L-12-27M0-36L12-27M0-21L-15-14M0-21L15-14" stroke="${C.cream}" stroke-width="1.400" stroke-linecap="round" opacity=".75"/>`,
+round:(c=C.sage)=>`<path d="M0 0V-34" stroke="${C.wine}" stroke-width="4.500" stroke-linecap="round"/><path d="M0-86C22-86 30-68 26-50C23-36 12-30 0-30C-12-30-23-36-26-50C-30-68-22-86 0-86Z" fill="${c}"/><path d="M0-34V-74M0-44L-13-54M0-44L13-54M0-57L-11-67M0-57L11-67" fill="none" stroke="${C.cream}" stroke-width="1.500" stroke-linecap="round" opacity=".85"/>`,
+berry:(c=C.coral)=>`<path d="M0 0C1-20-3-34 0-58M0-16L-13-32M0-24L13-40M-1-38L-11-50" fill="none" stroke="${c}" stroke-width="2.200" stroke-linecap="round"/>${[[-14,-35],[14,-43],[-12,-53],[0,-62]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4.500" ry="6.500" fill="${c}"/>`).join('')}`,
+shroom:()=>`<path d="M-4 0Q-5-12-3-16H3Q5-12 4 0Z" fill="${C.cream}"/><path d="M-15-14Q-13-32 0-32Q13-32 15-14Q0-9-15-14Z" fill="${C.coral}"/><circle cx="-6" cy="-21" r="2.300" fill="${C.cream}"/><circle cx="3" cy="-26" r="2" fill="${C.cream}"/><circle cx="8" cy="-18" r="2" fill="${C.cream}"/>`,
+stems:(c='#fff')=>`<g fill="none" stroke="${c}" stroke-width="1.500" stroke-linecap="round" opacity=".8"><path d="M0 0C2-16-2-28 6-44M2-18C8-24 12-26 15-34M1-24C-5-30-7-34-8-40"/><path d="M6-44q-4-8 2-13q4 6-2 13M15-34q-1-8 5-11q1 7-5 11M-8-40q-6-5-3-12q6 4 3 12"/></g>`,
+daisy:(c=C.cream)=>`<path d="M0 0V-14" stroke="${C.pine}" stroke-width="1.800"/><g transform="translate(0 -18)">${rot(5,()=>`<ellipse cy="-4.500" rx="2.600" ry="4" fill="${c}"/>`)}<circle r="2" fill="${C.gold}"/></g>`,
+bird:(c=C.blue)=>`<path d="M-15-3C-9-13 2-14 8-8L15-7L9-3C6 6-5 8-11 3L-20 6Z" fill="${c}"/><path d="M-6-3Q0-1 3-7" fill="none" stroke="${C.cream}" stroke-width="1.400" stroke-linecap="round"/><circle cx="7" cy="-6.500" r="1.200" fill="${C.cream}"/>`,
+cloud:()=>`<path d="M-30 0C-38 0-38-12-28-12C-27-24-10-26-6-17C2-26 17-21 16-12C28-14 32 0 22 0Z" fill="${C.cream}" opacity=".92"/>`,
+heart:(c=C.coral)=>`<path d="M0 5C-13-4-8-14 0-7C8-14 13-4 0 5Z" fill="${c}"/>`,
+star:(c=C.cream)=>`<path d="M0-6L1.500-1.500L6 0L1.500 1.500L0 6L-1.500 1.500L-6 0L-1.500-1.500Z" fill="${c}"/>`,
+mount:(c=C.blue)=>`<path d="M-92 0C-66-28-50-58-26-84Q0-122 24-86C46-56 66-30 92 0Z" fill="${c}"/><path d="M-26-84Q0-122 24-86L32-74L17-64L6-76L-8-60L-19-73L-34-72Z" fill="${C.cream}"/><path d="M-44-44L-60-14M-24-46L-34-8M2-48L0-10M28-52L38-14M46-36L62-10" stroke="${C.cream}" stroke-width="1.600" stroke-linecap="round" opacity=".6"/>`,
+lake:(c='#8fb2d6')=>`<path d="M-74 2C-78-20-42-30-8-27C28-34 74-22 76 0C78 24 36 28 4 26C-34 32-70 24-74 2Z" fill="${C.cream}" opacity=".75"/><path d="M-68 1C-70-16-38-25-7-22C26-28 68-18 70 0C71 19 34 23 4 21C-32 26-65 19-68 1Z" fill="${c}"/><path d="M-46-6q6-5 12 0t12 0M4-12q6-5 12 0t12 0M-20 9q6-5 12 0t12 0M28 5q6-5 12 0t12 0" fill="none" stroke="${C.cream}" stroke-width="1.700" stroke-linecap="round" opacity=".85"/>`,
+swan:()=>`<path d="M-15 0C-15-9-4-10 2-6C4-12-1-17 3-22C7-26 12-22 12-19L8-18C5-14 12-8 10 0Q-2 6-15 0Z" fill="#fffaf1"/><path d="M12-20L17-18L11-17Z" fill="${C.coral}"/><path d="M-9-2Q-2-6 4-1" fill="none" stroke="${C.dusk}" stroke-width="1.300"/>`,
+sun:()=>`<circle r="27" fill="${C.coral}"/>${rot(16,i=>`<path d="M0-32V${i%2?-38:-43}" stroke="${C.coral}" stroke-width="2.600" stroke-linecap="round"/>`)}<circle r="20" fill="none" stroke="${C.cream}" stroke-width="1.400" stroke-dasharray="1 5" stroke-linecap="round"/>`,
+moon:()=>`<path d="M8-25A26 26 0 1 0 25 9A21 21 0 1 1 8-25Z" fill="${C.cream}"/>`};
+const NP='#3f5f78',NR='#6b78b5';/* trees at night */
+const MAPS={
+tall:{w:390,h:800,hz:150,stop:{fajr:[74,262],dhuhr:[312,372],asr:[76,488],maghrib:[314,608],isha:[78,734]},side:{fajr:'r',dhuhr:'l',asr:'r',maghrib:'l',isha:'r'},
+ trail:'M196 176C150 196 44 214 74 262S330 316 312 372S50 430 76 488S340 548 314 608S70 672 78 734S180 800 230 800',
+ back:[['cloud',76,58,.9],['cloud',318,42,.75],['sun',196,96,1],['mount',74,158,1,C.dusk],['mount',322,160,1.1,C.dusk],['mount',150,162,.82],['mount',262,164,.9],['mount',18,164,.72],['mount',372,164,.7],['bird',120,38,.62],['bird',268,64,.5]],
+ mid:[['lake',312,240,.86],['swan',300,240,.8],['lake',84,634,.8,'#6f7fc0'],['pine',30,196,.6],['pine',58,186,.5,C.sage],['round',352,204,.55],['round',376,214,.5,C.pine],['pine',238,206,.5],['berry',196,246,.55],
+  ['pine',26,356,.86],['round',66,366,.7],['pine',104,352,.62,'#6d9478'],['shroom',138,366,.7],['daisy',52,384,.9],['daisy',88,388,.75],
+  ['round',330,470,.82,C.pine],['pine',364,486,.9],['berry',296,480,.8],['shroom',268,500,.65],['daisy',344,502,.9],['daisy',236,424,.8],
+  ['pine',24,596,.8,'#5b7f78'],['berry',132,596,.7,C.wine],['swan',78,632,.7],['daisy',150,556,.9],
+  ['pine',366,748,.8,NP],['round',330,764,.75,NR],['pine',296,744,.6,NP],['berry',252,776,.7,C.lilac],['pine',20,790,.62,NP],['shroom',318,772,.75],['moon',356,650,.62],['star',250,664,.8],['star',300,652,.6],['star',214,690,.6],['star',378,700,.6],['star',150,776,.8],['star',46,668,.6]],
+ joy:[['heart',126,186,.8],['bird',352,300,.8,C.coral],['heart',30,300,.9],['heart',366,412,.9],['bird',34,522,.8],['heart',366,516,.8],['heart',32,690,.9,C.pink],['bird',204,772,.8,C.cream]]},
+wide:{w:900,h:600,hz:190,stop:{fajr:[104,352],dhuhr:[282,468],asr:[452,342],maghrib:[622,468],isha:[794,346]},side:{fajr:'b',dhuhr:'b',asr:'b',maghrib:'b',isha:'b'},
+ trail:'M0 300C40 330 60 352 104 352S200 470 282 468S370 342 452 342S540 470 622 468S710 346 794 346S880 330 900 320',
+ back:[['cloud',250,58,1.1],['cloud',520,44,.95],['sun',138,118,1.15],['star',650,50,1],['star',612,104,.7],['star',868,60,.9],['star',770,38,.7],['moon',716,64,.95],['mount',60,200,1.1,C.dusk],['mount',300,200,1.35,C.dusk],['mount',560,200,1.3,'#94a3cf'],['mount',790,200,1.35,'#7a86c4'],['mount',190,206,.9],['mount',420,206,1.1],['mount',680,206,1.1,'#5b6cb0'],['mount',890,206,1,'#5b6cb0'],['bird',340,66,.8],['bird',390,48,.6]],
+ mid:[['lake',300,280,1.15],['swan',284,280,1],['lake',622,292,1.1,'#7f8fcb'],['swan',640,290,.9],['pine',30,250,.8],['pine',62,244,.65,C.sage],['round',186,262,.75],['pine',206,318,.7],['stems',30,470,1.2],['berry',206,470,.9],['round',40,560,1],['pine',104,572,.9],['shroom',160,566,.9],['daisy',70,578,1.1],['daisy',190,576,1],
+  ['pine',382,250,.7],['round',404,300,.65,C.pine],['round',368,560,1,C.pine],['pine',424,574,1.05],['berry',470,566,1],['shroom',500,572,.9],['daisy',392,580,1.1],['daisy',452,582,1],['round',530,262,.7],['pine',552,316,.75],['stems',520,420,1.1],['berry',722,320,.9,C.wine],
+  ['pine',716,250,.75,NP],['pine',876,256,.8,NP],['round',870,470,.9,NR],['pine',716,562,1,NP],['round',764,574,.95,NR],['pine',822,572,1.05,NP],['berry',868,572,.9,C.lilac],['shroom',790,584,.8],['star',700,420,.9],['star',870,380,.8],['star',736,480,.7]],
+ joy:[['heart',180,330,1.1],['bird',196,400,1,C.coral],['heart',366,410,1.1],['bird',540,360,1],['heart',706,400,1.1,C.pink],['bird',350,330,.8]]}};
+const wideMap=()=>innerWidth>=740;
+function scene(m){const W=m.w,H=m.h,z=m.hz,wide=W>H,g=wide?'x2="1" y2="0"':'x2="0" y2="1"',B=11,step=(L,n)=>(L-2*B)/n,nx=Math.round((W-2*B)/17),ny=Math.round((H-2*B)/17);
+  const put=([k,x,y,s,c])=>at(x,y,s,c?ART[k](c):ART[k]());let sc='';for(let i=0;i<nx;i++){const x=B+(i+.5)*step(W,nx);sc+=`<circle cx="${x}" cy="${B}" r="8.800"/><circle cx="${x}" cy="${H-B}" r="8.800"/>`}for(let i=0;i<ny;i++){const y=B+(i+.5)*step(H,ny);sc+=`<circle cx="${B}" cy="${y}" r="8.800"/><circle cx="${W-B}" cy="${y}" r="8.800"/>`}
+  const hill=(y,a,o,c)=>`<path d="M0 ${y}C${W*.2} ${y-a} ${W*.32} ${y+a*.8} ${W*.52} ${y}S${W*.84} ${y-a} ${W} ${y+a*.3}V${H}H0Z" fill="${c}" opacity="${o}"/>`;
+  return`<svg class="land" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" ${wide?g:'x2="0" y2="1"'} ${wide?'':`gradientUnits="userSpaceOnUse" y2="${z}"`}>${(wide?['#f6c9b6','#f8dfc0','#cfdbe6','#a9b3dc','#4d5a96']:['#bccbe0','#f3d3c4','#f8dfc0']).map((c,i,a)=>`<stop offset="${i/(a.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>
+  <linearGradient id="ground" x1="0" y1="0" ${g}>${['#dfe3bd','#c3d3a8','#b4cba0','#f0cb95','#e09a8c','#6470b0','#434f92'].map((c,i)=>`<stop offset="${[0,.2,.42,.6,.74,.88,1][i]}" stop-color="${c}"/>`).join('')}</linearGradient><clipPath id="inmap"><rect x="${B+3}" y="${B+3}" width="${W-2*B-6}" height="${H-2*B-6}" rx="7"/></clipPath></defs>
+  <g fill="${C.blue}">${sc}<rect x="${B}" y="${B}" width="${W-2*B}" height="${H-2*B}" rx="9"/></g><g clip-path="url(#inmap)"><rect width="${W}" height="${H}" fill="url(#sky)"/>${m.back.map(put).join('')}
+  <path d="M0 ${z}C${W*.22} ${z-14} ${W*.4} ${z+16} ${W*.6} ${z+3}S${W*.9} ${z-8} ${W} ${z+4}V${H}H0Z" fill="url(#ground)"/>${(wide?[.42,.62,.82]:[.36,.52,.7,.85]).map((q,i)=>hill(H*q,wide?34:24,!wide&&i>1?.32:.2,!wide&&i>1?'#3a4688':i%2?'#fff6e0':C.pine)).join('')}
+  <path d="${m.trail}" fill="none" stroke="${C.wine}" stroke-width="19" opacity=".16" transform="translate(0 3)"/><path d="${m.trail}" fill="none" stroke="${C.cream}" stroke-width="17" stroke-linecap="round"/><path d="${m.trail}" fill="none" stroke="${C.coral}" stroke-width="2.400" stroke-linecap="round" stroke-dasharray="7 9"/>
+  ${m.mid.map(put).join('')}<g class="joy">${m.joy.map(put).join('')}</g></g></svg>`}
+function vMap(t,d,nx){const m=MAPS[wideMap()?'wide':'tall'];return`<div class="map ${wideMap()?'wide':'tall'} ${d.length===5?'all':''}" style="aspect-ratio:${m.w}/${m.h}">${scene(m)}${FIVE.map(([k,name,ar])=>{const[x,y]=m.stop[k],n=nx&&nx.k===k&&+nx.at===+(t?.[k]||0),on=d.includes(k);
+  return`<button class="stop ${m.side[k]} ${n?'next':''}" data-pray="${k}" aria-pressed="${on}" aria-label="${name}${t?' at '+clock(t[k]):''}, prayed" style="left:${x/m.w*100}%;top:${y/m.h*100}%">${plant(k)}<span class="sign"><b>${name}</b> <i lang="ar">${ar}</i>${t?`<time>${clock(t[k])}</time>`:''}<small>${on?'✓ Prayed':n?'Next':'Tap to bloom'}</small></span></button>`}).join('')}</div>`}
+/* the last seven days as sprigs, one blossom for each prayer */
+const garden=()=>`<div class="garden">${[6,5,4,3,2,1,0].map(i=>{const x=shift(today(),-i),p=prayed(x);return`<div role="img" aria-label="${nice(x)}: ${p.length} of 5 prayed"><span>${FIVE.map(([k])=>mini(k,p.includes(k))).join('')}</span><em></em><b>${nice(x,{weekday:'short'})}</b></div>`}).join('')}</div>`;
+/* prayer rugs for the daily athkar and counters */
+const RUG={m:['#bd5458','#9f3f48'],e:['#5a71b8','#455aa0'],ist:[C.wine,'#7c3a4c'],tas:['#4c7565','#3a6051']};
+const rug=(k,ti,big,sm)=>{const[a,b]=RUG[k],vine=f=>`<g transform="${f?'translate(160) scale(-1 1)':''}" fill="none" stroke="${b}" stroke-width="1.700" stroke-linecap="round"><path d="M18 100C14 78 22 62 17 46C14 32 24 24 38 22C48 20 54 24 62 18"/>${[[17,88,-40],[20,70,50],[17,54,-45],[21,34,40],[34,23,150],[48,21,20]].map(([x,y,r])=>`<g transform="translate(${x} ${y}) rotate(${r})">${point(3.6,12,a)}</g>`).join('')}${[[25,86],[12,66],[27,50],[30,32],[56,27]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="${C.blue}" stroke="none"/>`).join('')}</g>`;
+  const fringe=y=>Array.from({length:12},(_,i)=>`<path d="M${13+i*12.2} ${y}v9" stroke="${b}" stroke-width="4.500" stroke-linecap="round"/>`).join('');
+  return`<button class="rug" data-sub="${k}"><svg viewBox="0 0 160 208" aria-hidden="true">${fringe(2)}${fringe(197)}<rect x="5" y="9" width="150" height="190" rx="5" fill="${C.cream}"/><rect x="9" y="13" width="142" height="182" rx="3" fill="none" stroke="${b}" stroke-width="1.600"/>${vine()}${vine(1)}<path d="M30 189V104C30 72 66 62 80 30C94 62 130 72 130 104V189Z" fill="${a}" stroke="${b}" stroke-width="3"/><path d="M35.500 183.500V104C35.500 77 68 66 80 42C92 66 124.500 77 124.500 104V183.500Z" fill="none" stroke="${C.cream}" stroke-width="1.300"/></svg><span><b>${big}</b><small>${sm}</small><strong>${ti}</strong></span></button>`};
+let wasWide=null;addEventListener('resize',()=>{const w=wideMap();if(wasWide!==null&&w!==wasWide&&app==='prayer'&&!sub)render();wasWide=w});wasWide=wideMap();
+
 
 /* ---- typing: saved while you write ---- */
 let wait=null;const flush=()=>{if(!wait)return;clearTimeout(wait.t);const w=wait;wait=null;set(w.id,w.p)};
@@ -861,7 +948,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.cl
   else if(d.del){const id=d.del;flush();const was=get(id);editing=null;note=null;if(was){set(id,{del:1});toast('Deleted','Undo',()=>{set(id,{del:0});render()})}render()}
   else if(d.sip)sip(+d.sip);else if(b.id==='unsip'){set('water:'+day,{sips:get('water:'+day).sips.slice(0,-1)});redrop()}
   else if('sub'in d){$('toast').hidden=true;sub=d.sub||null;render();scrollTo(0,0)}else if(d.say)say(+d.say);else if(d.sayall)say(+d.sayall,true);else if(d.tap)tap(d.tap,1);else if(d.untap)tap(d.untap,-1);else if(d.ph){set('set:dhk',{ph:d.ph});render()}else if(d.city)place(CITY[+d.city]);else if(b.id==='here')here(b);else if(b.id==='amean'){set('set:dhk',{plain:get('set:dhk')?.plain===1?0:1});render()}
-  else if(d.pray){const a=prayed(day);set('prays:'+day,{did:a.includes(d.pray)?a.filter(x=>x!==d.pray):[...a,d.pray]});render()}
+  else if(d.pray)pray(d.pray);
   else if(b.id==='nnew'){note=uid();render();scrollTo(0,0);root.querySelector('[data-f=text]').focus()}else if(d.note){note=d.note;render();scrollTo(0,0)}else if(b.id==='nback'){flush();note=null;render();scrollTo(0,0)}
   else if(d.jr){flush();day=d.jr;render();scrollTo(0,0)}
   else if(b.id==='backup')Phone.backup().then(t=>t&&toast(t)).catch(()=>toast('The backup did not work. Please try again.'))});
