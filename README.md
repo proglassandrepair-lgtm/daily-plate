@@ -6,5 +6,5 @@ A daily dashboard that runs on your phone or tablet: food log, to-do list, water
 - Athkar: wording and counts from Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani, through [Seen Arabic's Morning and Evening Adhkar DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT, Copyright (c) 2024 Seen Arabic).
 - Prayer times: [Adhan JS](https://github.com/batoulapps/adhan-js) (MIT, Copyright (c) 2016 Batoul Apps), worked out on the device.
 - City list: [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened.
-- Fonts: Instrument Sans, Instrument Serif and DM Mono (SIL Open Font License 1.1).
+- Fonts: Instrument Sans, Instrument Serif, Patrick Hand SC and DM Mono (SIL Open Font License 1.1).
 - Estimates only, not medical advice.
