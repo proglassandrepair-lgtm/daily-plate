@@ -1,7 +1,10 @@
 # Daily plate
-A calorie and nutrition log that runs on your phone. No account, no server: the log stays in the browser's own storage.
+A daily dashboard that runs on your phone or tablet: food log, to-do list, water, prayer, notes and a journal with handwriting. No account, no server: everything stays in the browser's own storage.
 
 - Food values: USDA National Nutrient Database for Standard Reference, Release 28 (public domain).
 - Label reading: [Tesseract.js](https://github.com/naptha/tesseract.js) (Apache 2.0), run on the device.
+- Athkar: wording and counts from Hisn al-Muslim by Sa'id ibn Ali ibn Wahf al-Qahtani, through [Seen Arabic's Morning and Evening Adhkar DB](https://github.com/Seen-Arabic/Morning-And-Evening-Adhkar-DB) (MIT, Copyright (c) 2024 Seen Arabic).
+- Prayer times: [Adhan JS](https://github.com/batoulapps/adhan-js) (MIT, Copyright (c) 2016 Batoul Apps), worked out on the device.
+- City list: [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened.
 - Fonts: Instrument Sans, Instrument Serif and DM Mono (SIL Open Font License 1.1).
 - Estimates only, not medical advice.
