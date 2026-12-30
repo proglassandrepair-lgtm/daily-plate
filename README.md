@@ -7,4 +7,5 @@ A daily dashboard that runs on your phone or tablet: food log, to-do list, water
 - Prayer times: [Adhan JS](https://github.com/batoulapps/adhan-js) (MIT, Copyright (c) 2016 Batoul Apps), worked out on the device.
 - City list: [GeoNames](https://www.geonames.org) (CC BY 4.0), shortened.
 - Fonts: Instrument Sans, Instrument Serif, Patrick Hand SC and DM Mono (SIL Open Font License 1.1).
+- Saying a task: [Moonshine](https://github.com/moonshine-ai/moonshine-js) tiny English speech model (MIT, Copyright (c) 2025 Useful Sensors, Inc.) on [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT, Copyright (c) Microsoft Corporation). It runs on the device; recordings are never sent or saved.
 - Estimates only, not medical advice.
